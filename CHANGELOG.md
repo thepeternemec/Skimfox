@@ -22,6 +22,19 @@ skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
 - YouTube captions prefer English by default. Override the order with `--lang`. The dedicated CloakBrowser profile uses British English (`en-GB`).
 - Updates now follow Skimfox releases. A successful local example no longer creates an installation record.
 
+### Live verification and known limits
+
+18 of 42 actions passed live checks, including European data, GitHub, web search and reading, V2EX, public video metadata and YouTube captions. The maintainer approved the following 24 exceptions for this version. These actions remain available, but we could not verify them live.
+
+| Reason | Actions |
+| --- | --- |
+| The public web service rate-limited the checks | `twitter search`, `reddit search`, `reddit read`, `facebook search`, `xiaohongshu search`, `xiaohongshu read`, `linkedin jobs`, `linkedin read`, `boss search` |
+| The job search returned no link to test | `boss read` |
+| A site tool or signed-in session was unavailable | `twitter profile`, `twitter tweets`, `twitter thread`, `reddit subreddit`, `facebook profile`, `instagram search`, `instagram profile`, `instagram posts`, `bilibili subtitle`, `xiaohongshu comments`, `xueqiu hot_posts`, `xueqiu hot_stocks` |
+| Transcription needs a provider key and may incur charges | `youtube transcribe`, `xiaoyuzhou transcribe` |
+
+See the [verification record](.github/release-acceptance.json) for the backend and outcome of each check. Run `skimfox check <channel> --text` to test a channel in your environment.
+
 ## Upstream history
 
 The following entries describe [Agent Reach](https://github.com/Panniantong/Agent-Reach) before this fork. Issue and pull request numbers in these entries refer to that project. Historical installation instructions may no longer apply.

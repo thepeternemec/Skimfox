@@ -1,129 +1,129 @@
 {
  "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
- "release_ready": false,
- "pending": [
+ "release_ready": true,
+ "pending": [],
+ "waived": [
   {
    "channel": "bilibili",
    "action": "subtitle",
-   "reason": "Subtitles need a signed-in Bilibili session."
+   "reason": "Subtitles need a signed-in Bilibili session. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "boss",
    "action": "read",
-   "reason": "The rate-limited BOSS search provided no public job link for the read check."
+   "reason": "The rate-limited BOSS search provided no public job link for the read check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "boss",
    "action": "search",
-   "reason": "The public web backend returned RATE_LIMITED during the live check."
+   "reason": "The public web backend returned RATE_LIMITED during the live check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "facebook",
    "action": "profile",
-   "reason": "The native site tool or browser session was unavailable during the public checks."
+   "reason": "The native site tool or browser session was unavailable during the public checks. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "facebook",
    "action": "search",
-   "reason": "The public web backend returned RATE_LIMITED during the live check."
+   "reason": "The public web backend returned RATE_LIMITED during the live check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "instagram",
    "action": "posts",
-   "reason": "The native site tool or browser session was unavailable during the public checks."
+   "reason": "The native site tool or browser session was unavailable during the public checks. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "instagram",
    "action": "profile",
-   "reason": "The native site tool or browser session was unavailable during the public checks."
+   "reason": "The native site tool or browser session was unavailable during the public checks. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "instagram",
    "action": "search",
-   "reason": "The native site tool or browser session was unavailable during the public checks."
+   "reason": "The native site tool or browser session was unavailable during the public checks. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "linkedin",
    "action": "jobs",
-   "reason": "The public web backend returned RATE_LIMITED during the live check."
+   "reason": "The public web backend returned RATE_LIMITED during the live check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "linkedin",
    "action": "read",
-   "reason": "The public web backend returned RATE_LIMITED during the live check."
+   "reason": "The public web backend returned RATE_LIMITED during the live check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "reddit",
    "action": "read",
-   "reason": "The public web backend returned RATE_LIMITED during the live check."
+   "reason": "The public web backend returned RATE_LIMITED during the live check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "reddit",
    "action": "search",
-   "reason": "The public web backend returned RATE_LIMITED during the live check."
+   "reason": "The public web backend returned RATE_LIMITED during the live check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "reddit",
    "action": "subreddit",
-   "reason": "The native site tool or browser session was unavailable during the public checks."
+   "reason": "The native site tool or browser session was unavailable during the public checks. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "twitter",
    "action": "profile",
-   "reason": "The native site tool or browser session was unavailable during the public checks."
+   "reason": "The native site tool or browser session was unavailable during the public checks. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "twitter",
    "action": "search",
-   "reason": "The public web backend returned RATE_LIMITED during the live check."
+   "reason": "The public web backend returned RATE_LIMITED during the live check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "twitter",
    "action": "thread",
-   "reason": "The native site tool or browser session was unavailable during the public checks."
+   "reason": "The native site tool or browser session was unavailable during the public checks. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "twitter",
    "action": "tweets",
-   "reason": "The native site tool or browser session was unavailable during the public checks."
+   "reason": "The native site tool or browser session was unavailable during the public checks. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "xiaohongshu",
    "action": "comments",
-   "reason": "The native site tool or browser session was unavailable during the public checks."
+   "reason": "The native site tool or browser session was unavailable during the public checks. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "xiaohongshu",
    "action": "read",
-   "reason": "The public web backend returned RATE_LIMITED during the live check."
+   "reason": "The public web backend returned RATE_LIMITED during the live check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "xiaohongshu",
    "action": "search",
-   "reason": "The public web backend returned RATE_LIMITED during the live check."
+   "reason": "The public web backend returned RATE_LIMITED during the live check. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "xiaoyuzhou",
    "action": "transcribe",
-   "reason": "Transcription needs a configured provider and can use paid quota."
+   "reason": "Transcription needs a configured provider and can use paid quota. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "xueqiu",
    "action": "hot_posts",
-   "reason": "Trending data needs a Xueqiu session."
+   "reason": "Trending data needs a Xueqiu session. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "xueqiu",
    "action": "hot_stocks",
-   "reason": "Trending data needs a Xueqiu session."
+   "reason": "Trending data needs a Xueqiu session. Maintainer approved this exception for Skimfox 1.7.0 only."
   },
   {
    "channel": "youtube",
    "action": "transcribe",
-   "reason": "Transcription needs a configured provider and can use paid quota."
+   "reason": "Transcription needs a configured provider and can use paid quota. Maintainer approved this exception for Skimfox 1.7.0 only."
   }
  ],
- "waived": [],
  "results": [
   {
    "channel": "bilibili",
