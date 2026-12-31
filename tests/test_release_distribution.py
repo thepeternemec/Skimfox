@@ -1,4 +1,5 @@
 """Release notes and publishing should describe the same tested package."""
+import json
 from pathlib import Path
 
 import yaml
@@ -28,6 +29,15 @@ Old notes
     assert "[External](https://example.org/)" in notes
     assert "### Details" in notes
     assert "Old notes" not in notes
+
+
+def test_install_shortcut_goes_directly_to_the_official_github_release():
+    config = json.loads((ROOT / "infra/install/vercel.json").read_text(encoding="utf-8"))
+    target = "https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip"
+    assert config["redirects"] == [
+        {"source": path, "destination": target, "permanent": False}
+        for path in ("/", "/skimfox.zip")
+    ]
 
 
 def test_package_metadata_and_instructions_match_the_cli():

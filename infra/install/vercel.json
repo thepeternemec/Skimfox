@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip",
+      "permanent": false
+    },
+    {
+      "source": "/skimfox.zip",
+      "destination": "https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip",
+      "permanent": false
+    }
+  ]
+}
