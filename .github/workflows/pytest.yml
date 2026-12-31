@@ -20,14 +20,18 @@ jobs:
             python-version: "3.13"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: constraints.txt
+          cache-dependency-path: |
+            constraints.txt
+            pyproject.toml
 
       - name: Install package and test deps
         run: |
@@ -47,10 +51,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -72,10 +78,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -143,19 +151,23 @@ jobs:
       AGENT_REACH_NO_UPDATE_CHECK: "1"
       PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          cache-dependency-glob: |
+            constraints.txt
+            pyproject.toml
 
       - name: Install 1.5 the way its install guide said (pipx)
         run: |
-          git fetch --no-tags https://github.com/Panniantong/Agent-Reach.git refs/tags/v1.5.0
+          git fetch --depth=1 --no-tags https://github.com/Panniantong/Agent-Reach.git refs/tags/v1.5.0
           git worktree add --detach ../v15 FETCH_HEAD
           # Newer pipx refuses the runner's shared PIPX_HOME (/opt/pipx); give it a private one.
           export PIPX_HOME="$RUNNER_TEMP/pipx" PIPX_BIN_DIR="$RUNNER_TEMP/pipx-bin"
