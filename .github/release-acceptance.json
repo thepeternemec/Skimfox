@@ -1,94 +1,139 @@
 {
- "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
- "release_ready": true,
- "pending": [],
- "waived": [
+ "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
+ "release_ready": false,
+ "pending": [
   {
-   "channel": "reddit",
-   "action": "subreddit",
-   "reason": "Reddit's site tool returns HTML instead of data and subreddit has no public-web route yet; approved to ship untested in 1.6.1 and 1.6.2"
+   "channel": "bilibili",
+   "action": "subtitle",
+   "reason": "Subtitles need a signed-in Bilibili session."
   },
   {
-   "channel": "instagram",
+   "channel": "boss",
+   "action": "read",
+   "reason": "The rate-limited BOSS search provided no public job link for the read check."
+  },
+  {
+   "channel": "boss",
    "action": "search",
-   "reason": "No Instagram login on the test machine; approved to ship untested in 1.6.1 and 1.6.2"
+   "reason": "The public web backend returned RATE_LIMITED during the live check."
   },
   {
-   "channel": "instagram",
+   "channel": "facebook",
    "action": "profile",
-   "reason": "No Instagram login on the test machine; approved to ship untested in 1.6.1 and 1.6.2"
+   "reason": "The native site tool or browser session was unavailable during the public checks."
+  },
+  {
+   "channel": "facebook",
+   "action": "search",
+   "reason": "The public web backend returned RATE_LIMITED during the live check."
   },
   {
    "channel": "instagram",
    "action": "posts",
-   "reason": "No Instagram login on the test machine; approved to ship untested in 1.6.1 and 1.6.2"
+   "reason": "The native site tool or browser session was unavailable during the public checks."
   },
   {
-   "channel": "xiaoyuzhou",
-   "action": "transcribe",
-   "reason": "No Groq key on the test machine; approved to ship untested in 1.6.1 and 1.6.2"
+   "channel": "instagram",
+   "action": "profile",
+   "reason": "The native site tool or browser session was unavailable during the public checks."
   },
   {
-   "channel": "twitter",
+   "channel": "instagram",
    "action": "search",
-   "reason": "X login on the test machine has expired; approved to ship untested in 1.6.2"
+   "reason": "The native site tool or browser session was unavailable during the public checks."
+  },
+  {
+   "channel": "linkedin",
+   "action": "jobs",
+   "reason": "The public web backend returned RATE_LIMITED during the live check."
+  },
+  {
+   "channel": "linkedin",
+   "action": "read",
+   "reason": "The public web backend returned RATE_LIMITED during the live check."
+  },
+  {
+   "channel": "reddit",
+   "action": "read",
+   "reason": "The public web backend returned RATE_LIMITED during the live check."
+  },
+  {
+   "channel": "reddit",
+   "action": "search",
+   "reason": "The public web backend returned RATE_LIMITED during the live check."
+  },
+  {
+   "channel": "reddit",
+   "action": "subreddit",
+   "reason": "The native site tool or browser session was unavailable during the public checks."
   },
   {
    "channel": "twitter",
    "action": "profile",
-   "reason": "X login on the test machine has expired; approved to ship untested in 1.6.2"
+   "reason": "The native site tool or browser session was unavailable during the public checks."
   },
   {
    "channel": "twitter",
-   "action": "tweets",
-   "reason": "X login on the test machine has expired; approved to ship untested in 1.6.2"
+   "action": "search",
+   "reason": "The public web backend returned RATE_LIMITED during the live check."
   },
   {
    "channel": "twitter",
    "action": "thread",
-   "reason": "X login on the test machine has expired; approved to ship untested in 1.6.2"
+   "reason": "The native site tool or browser session was unavailable during the public checks."
   },
   {
-   "channel": "youtube",
-   "action": "read",
-   "reason": "YouTube's bot check blocks the test network's exit IP (newer yt-dlp fails the same way); approved to ship untested in 1.6.2"
-  },
-  {
-   "channel": "youtube",
-   "action": "subtitle",
-   "reason": "YouTube's bot check blocks the test network's exit IP (newer yt-dlp fails the same way); approved to ship untested in 1.6.2"
-  },
-  {
-   "channel": "youtube",
-   "action": "transcribe",
-   "reason": "YouTube's bot check blocks the test network's exit IP (newer yt-dlp fails the same way); approved to ship untested in 1.6.2"
-  },
-  {
-   "channel": "xiaohongshu",
-   "action": "search",
-   "reason": "Xiaohongshu login on the test machine has expired; approved to ship untested in 1.6.2"
-  },
-  {
-   "channel": "xiaohongshu",
-   "action": "read",
-   "reason": "Xiaohongshu login on the test machine has expired; approved to ship untested in 1.6.2"
+   "channel": "twitter",
+   "action": "tweets",
+   "reason": "The native site tool or browser session was unavailable during the public checks."
   },
   {
    "channel": "xiaohongshu",
    "action": "comments",
-   "reason": "Xiaohongshu login on the test machine has expired; approved to ship untested in 1.6.2"
+   "reason": "The native site tool or browser session was unavailable during the public checks."
+  },
+  {
+   "channel": "xiaohongshu",
+   "action": "read",
+   "reason": "The public web backend returned RATE_LIMITED during the live check."
+  },
+  {
+   "channel": "xiaohongshu",
+   "action": "search",
+   "reason": "The public web backend returned RATE_LIMITED during the live check."
+  },
+  {
+   "channel": "xiaoyuzhou",
+   "action": "transcribe",
+   "reason": "Transcription needs a configured provider and can use paid quota."
+  },
+  {
+   "channel": "xueqiu",
+   "action": "hot_posts",
+   "reason": "Trending data needs a Xueqiu session."
+  },
+  {
+   "channel": "xueqiu",
+   "action": "hot_stocks",
+   "reason": "Trending data needs a Xueqiu session."
+  },
+  {
+   "channel": "youtube",
+   "action": "transcribe",
+   "reason": "Transcription needs a configured provider and can use paid quota."
   }
  ],
+ "waived": [],
  "results": [
   {
    "channel": "bilibili",
    "action": "hot",
    "method": "real-cli",
-   "backend": "bili-cli",
+   "backend": "bilibili-api",
    "item_count": 2,
-   "at": "2026-12-12T06:59:09.366816+00:00",
+   "at": "2026-12-31T16:21:27.842267+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -98,9 +143,9 @@
    "method": "real-cli",
    "backend": "bili-cli",
    "item_count": 1,
-   "at": "2026-12-12T06:59:08.801405+00:00",
+   "at": "2026-12-31T16:22:21.932791+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -110,33 +155,9 @@
    "method": "real-cli",
    "backend": "bili-cli",
    "item_count": 2,
-   "at": "2026-12-12T06:59:08.352863+00:00",
+   "at": "2026-12-31T16:21:26.885529+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": true,
-   "error": null
-  },
-  {
-   "channel": "bilibili",
-   "action": "subtitle",
-   "method": "real-cli",
-   "backend": "bili-cli",
-   "item_count": 1,
-   "at": "2026-12-12T06:59:10.283770+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": true,
-   "error": null
-  },
-  {
-   "channel": "boss",
-   "action": "read",
-   "method": "real-cli",
-   "backend": "opencli",
-   "item_count": 1,
-   "at": "2026-12-12T07:00:17.120320+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -144,23 +165,35 @@
    "channel": "boss",
    "action": "search",
    "method": "real-cli",
-   "backend": "opencli",
-   "item_count": 3,
-   "at": "2026-12-12T07:00:07.334625+00:00",
+   "backend": null,
+   "item_count": 0,
+   "at": "2026-12-31T16:21:06.307716+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
+   "passed": false,
+   "error": "RATE_LIMITED"
+  },
+  {
+   "channel": "eu",
+   "action": "read",
+   "method": "real-cli",
+   "backend": "data.europa.eu",
+   "item_count": 1,
+   "at": "2026-12-31T16:18:00.218711+00:00",
+   "os": "Darwin",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
   {
-   "channel": "facebook",
-   "action": "profile",
+   "channel": "eu",
+   "action": "search",
    "method": "real-cli",
-   "backend": "opencli",
-   "item_count": 1,
-   "at": "2026-12-12T06:58:48.047200+00:00",
+   "backend": "data.europa.eu",
+   "item_count": 2,
+   "at": "2026-12-31T16:17:59.760045+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -168,23 +201,23 @@
    "channel": "facebook",
    "action": "search",
    "method": "real-cli",
-   "backend": "public-web",
-   "item_count": 2,
-   "at": "2026-12-12T06:58:38.930552+00:00",
+   "backend": null,
+   "item_count": 0,
+   "at": "2026-12-31T16:21:06.011916+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": true,
-   "error": null
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
+   "passed": false,
+   "error": "RATE_LIMITED"
   },
   {
    "channel": "github",
    "action": "read",
    "method": "real-cli",
-   "backend": "gh",
+   "backend": "github-api",
    "item_count": 1,
-   "at": "2026-12-12T06:56:46.201179+00:00",
+   "at": "2026-12-31T16:17:59.355542+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -192,121 +225,61 @@
    "channel": "github",
    "action": "search",
    "method": "real-cli",
-   "backend": "gh",
+   "backend": "github-api",
    "item_count": 2,
-   "at": "2026-12-12T06:56:42.347249+00:00",
+   "at": "2026-12-31T16:17:58.064751+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
-  },
-  {
-   "channel": "instagram",
-   "action": "posts",
-   "method": "real-cli",
-   "backend": null,
-   "item_count": 0,
-   "at": "2026-12-12T06:59:07.101080+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": false,
-   "error": "NEED_LOGIN"
-  },
-  {
-   "channel": "instagram",
-   "action": "profile",
-   "method": "real-cli",
-   "backend": null,
-   "item_count": 0,
-   "at": "2026-12-12T06:59:03.295963+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": false,
-   "error": "NEED_LOGIN"
-  },
-  {
-   "channel": "instagram",
-   "action": "search",
-   "method": "real-cli",
-   "backend": null,
-   "item_count": 0,
-   "at": "2026-12-12T06:58:56.951620+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": false,
-   "error": "NEED_LOGIN"
   },
   {
    "channel": "linkedin",
    "action": "jobs",
    "method": "real-cli",
-   "backend": "opencli",
-   "item_count": 2,
-   "at": "2026-12-12T06:59:35.846263+00:00",
+   "backend": null,
+   "item_count": 0,
+   "at": "2026-12-31T16:21:06.215580+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": true,
-   "error": null
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
+   "passed": false,
+   "error": "RATE_LIMITED"
   },
   {
    "channel": "linkedin",
    "action": "read",
    "method": "real-cli",
-   "backend": "public-web",
-   "item_count": 1,
-   "at": "2026-12-12T06:59:59.258202+00:00",
+   "backend": null,
+   "item_count": 0,
+   "at": "2026-12-31T16:22:06.140125+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": true,
-   "error": null
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
+   "passed": false,
+   "error": "RATE_LIMITED"
   },
   {
    "channel": "reddit",
    "action": "read",
    "method": "real-cli",
-   "backend": "opencli",
-   "item_count": 1,
-   "at": "2026-12-12T06:57:49.698767+00:00",
+   "backend": null,
+   "item_count": 0,
+   "at": "2026-12-31T16:22:04.081186+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": true,
-   "error": null
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
+   "passed": false,
+   "error": "RATE_LIMITED"
   },
   {
    "channel": "reddit",
    "action": "search",
    "method": "real-cli",
-   "backend": "public-web",
-   "item_count": 2,
-   "at": "2026-12-12T06:57:39.954010+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": true,
-   "error": null
-  },
-  {
-   "channel": "reddit",
-   "action": "subreddit",
-   "method": "real-cli",
    "backend": null,
    "item_count": 0,
-   "at": "2026-12-12T06:57:59.556330+00:00",
+   "at": "2026-12-31T16:21:05.917617+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": false,
-   "error": "UPSTREAM_BROKEN"
-  },
-  {
-   "channel": "twitter",
-   "action": "profile",
-   "method": "real-cli",
-   "backend": null,
-   "item_count": 0,
-   "at": "2026-12-12T07:02:17.352197+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": false,
-   "error": "NEED_LOGIN"
+   "error": "RATE_LIMITED"
   },
   {
    "channel": "twitter",
@@ -314,23 +287,11 @@
    "method": "real-cli",
    "backend": null,
    "item_count": 0,
-   "at": "2026-12-12T07:02:06.972417+00:00",
+   "at": "2026-12-31T16:21:05.835529+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": false,
-   "error": "UPSTREAM_BROKEN"
-  },
-  {
-   "channel": "twitter",
-   "action": "tweets",
-   "method": "real-cli",
-   "backend": null,
-   "item_count": 0,
-   "at": "2026-12-12T07:02:25.238590+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": false,
-   "error": "UPSTREAM_BROKEN"
+   "error": "RATE_LIMITED"
   },
   {
    "channel": "v2ex",
@@ -338,9 +299,9 @@
    "method": "real-cli",
    "backend": "v2ex-api",
    "item_count": 3,
-   "at": "2026-12-12T07:00:18.609654+00:00",
+   "at": "2026-12-31T16:18:08.387783+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -350,9 +311,9 @@
    "method": "real-cli",
    "backend": "v2ex-api",
    "item_count": 3,
-   "at": "2026-12-12T07:00:20.086318+00:00",
+   "at": "2026-12-31T16:18:08.946582+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -362,9 +323,9 @@
    "method": "real-cli",
    "backend": "v2ex-api",
    "item_count": 1,
-   "at": "2026-12-12T07:00:22.696103+00:00",
+   "at": "2026-12-31T16:18:09.598091+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -374,9 +335,9 @@
    "method": "real-cli",
    "backend": "v2ex-api",
    "item_count": 1,
-   "at": "2026-12-12T07:00:23.270270+00:00",
+   "at": "2026-12-31T16:18:10.088539+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -384,11 +345,11 @@
    "channel": "web",
    "action": "read",
    "method": "real-cli",
-   "backend": "exa",
+   "backend": "jina",
    "item_count": 1,
-   "at": "2026-12-12T07:00:29.516732+00:00",
+   "at": "2026-12-31T16:18:11.763402+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -398,11 +359,23 @@
    "method": "real-cli",
    "backend": "exa",
    "item_count": 2,
-   "at": "2026-12-12T07:00:26.863868+00:00",
+   "at": "2026-12-31T16:18:10.679847+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
+  },
+  {
+   "channel": "xiaohongshu",
+   "action": "read",
+   "method": "real-cli",
+   "backend": null,
+   "item_count": 0,
+   "at": "2026-12-31T16:22:05.925758+00:00",
+   "os": "Darwin",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
+   "passed": false,
+   "error": "RATE_LIMITED"
   },
   {
    "channel": "xiaohongshu",
@@ -410,35 +383,11 @@
    "method": "real-cli",
    "backend": null,
    "item_count": 0,
-   "at": "2026-12-12T07:02:42.402176+00:00",
+   "at": "2026-12-31T16:21:06.107658+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": false,
-   "error": "NEED_LOGIN"
-  },
-  {
-   "channel": "xueqiu",
-   "action": "hot_posts",
-   "method": "real-cli",
-   "backend": "xueqiu-api",
-   "item_count": 3,
-   "at": "2026-12-12T07:00:24.987894+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": true,
-   "error": null
-  },
-  {
-   "channel": "xueqiu",
-   "action": "hot_stocks",
-   "method": "real-cli",
-   "backend": "xueqiu-api",
-   "item_count": 3,
-   "at": "2026-12-12T07:00:25.701517+00:00",
-   "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": true,
-   "error": null
+   "error": "RATE_LIMITED"
   },
   {
    "channel": "xueqiu",
@@ -446,9 +395,9 @@
    "method": "real-cli",
    "backend": "tencent",
    "item_count": 1,
-   "at": "2026-12-12T07:00:23.551512+00:00",
+   "at": "2026-12-31T16:21:07.865511+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -458,9 +407,9 @@
    "method": "real-cli",
    "backend": "tencent",
    "item_count": 1,
-   "at": "2026-12-12T07:00:23.930676+00:00",
+   "at": "2026-12-31T16:21:10.021637+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -468,13 +417,13 @@
    "channel": "youtube",
    "action": "read",
    "method": "real-cli",
-   "backend": null,
-   "item_count": 0,
-   "at": "2026-12-12T07:02:28.654509+00:00",
+   "backend": "yt-dlp",
+   "item_count": 1,
+   "at": "2026-12-31T16:18:03.924036+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": false,
-   "error": "PLATFORM_BLOCKED"
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
+   "passed": true,
+   "error": null
   },
   {
    "channel": "youtube",
@@ -482,9 +431,9 @@
    "method": "real-cli",
    "backend": "yt-dlp",
    "item_count": 2,
-   "at": "2026-12-12T07:02:32.332855+00:00",
+   "at": "2026-12-31T16:18:05.762454+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": true,
    "error": null
   },
@@ -492,13 +441,13 @@
    "channel": "youtube",
    "action": "subtitle",
    "method": "real-cli",
-   "backend": null,
-   "item_count": 0,
-   "at": "2026-12-12T07:02:35.802846+00:00",
+   "backend": "yt-dlp",
+   "item_count": 1,
+   "at": "2026-12-31T16:18:07.760473+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
-   "passed": false,
-   "error": "PLATFORM_BLOCKED"
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
+   "passed": true,
+   "error": null
   },
   {
    "channel": "youtube",
@@ -506,11 +455,11 @@
    "method": "real-cli",
    "backend": null,
    "item_count": 0,
-   "at": "2026-12-12T07:02:40.137231+00:00",
+   "at": "2026-12-31T16:18:07.860321+00:00",
    "os": "Darwin",
-   "source_sha256": "b137c007a4de7fd2ff95bd08ee8e8b1548f2c8f1fa729cf79cac5d0a30d1825b",
+   "source_sha256": "afd1840efae164ddc82159ff1ecb853f3500caad862a7560dd1f638b6d4b15ed",
    "passed": false,
-   "error": "UPSTREAM_BROKEN"
+   "error": "NEED_SETUP"
   }
  ]
 }

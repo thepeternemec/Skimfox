@@ -1,9 +1,10 @@
 [project]
 name = "skimfox"
-version = "1.6.2"
+version = "1.7.0"
 description = "Skimfox gives AI agents one CLI and Python API to search European open data, GitHub, Reddit, YouTube and the wider web."
-readme = "README.md"
-license = {text = "MIT"}
+readme = "PYPI.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{name = "Neo Reid"}, {name = "Skimfox contributors"}]
 keywords = [
@@ -19,11 +20,11 @@ keywords = [
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
@@ -55,7 +56,7 @@ Issues = "https://github.com/thepeternemec/Skimfox/issues"
 Documentation = "https://github.com/thepeternemec/Skimfox/blob/main/docs/development.md"
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]

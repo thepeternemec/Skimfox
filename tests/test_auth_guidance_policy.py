@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _policy_documents() -> list[Path]:
-    documents = list(ROOT.glob("README*.md"))
+    documents = [*ROOT.glob("README*.md"), ROOT / "PYPI.md", ROOT / "llms.txt"]
     for directory in (
         ROOT / "docs",
         ROOT / "skimfox" / "skill",
@@ -54,10 +54,10 @@ def test_xiaohongshu_guidance_never_starts_implicit_login():
 
 
 def test_public_guidance_never_installs_the_unrelated_pypi_package():
-    """Public installation instructions should use the verified checkout."""
+    """The compatibility command comes from Skimfox itself."""
     candidates = _policy_documents()
     bare_install = re.compile(
-        r"\bpip\s+install(?:\s+--upgrade)?\s+['\"]?(?:agent-reach|skimfox)(?:\[[^\]]+\])?\b",
+        r"\bpip\s+install(?:\s+--upgrade)?\s+['\"]?agent[-_.]reach(?:\[[^\]]+\])?\b",
         re.IGNORECASE,
     )
     violations = []

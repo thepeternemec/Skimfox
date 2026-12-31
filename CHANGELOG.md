@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-31
+
+This is the first Skimfox release. The version continues from Agent Reach 1.6.2. It includes 15 channels and 42 actions with a shared JSON format. For a first run with Python 3.10 or newer, download the wheel from this release and install it in a fresh virtual environment.
+
+```bash
+python -m pip install skimfox-1.7.0-py3-none-any.whl
+skimfox channels --text
+skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
+```
+
+### Highlights
+
 - Skimfox is the new repository, CLI, Python package and agent skill name. The `agent-reach` launcher, `agent_reach.api` imports and existing `~/.agent-reach/` settings remain compatible. See the [migration notes](docs/install.md#migrate-an-existing-installation).
 - Search the European data portal with `eu search` and inspect a dataset with `eu read`. Filter by catalogue country, choose a preferred language and see where the portal flags machine translation.
 - Skimfox now opens in English. Channel descriptions, setup reports, errors and agent references use English. The Chinese agent template remains available with `SKIMFOX_LANG=zh`.

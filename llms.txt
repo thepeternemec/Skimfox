@@ -1,6 +1,6 @@
 # Skimfox
 
-> Skimfox gives AI agents read-only access to 15 sources including the European data portal, GitHub, Reddit and YouTube. Use the `skimfox` CLI or `skimfox.api` in Python. Install from [the Skimfox repository](https://github.com/thepeternemec/Skimfox).
+> Skimfox gives AI agents read-only access to 15 sources including the European data portal, GitHub, Reddit and YouTube. Use the `skimfox` CLI or `skimfox.api` in Python. Check the [installation guide](https://github.com/thepeternemec/Skimfox/blob/main/docs/install.md) for PyPI and development installs.
 
 ## Start
 

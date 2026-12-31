@@ -1,6 +1,6 @@
 # Contributing to Skimfox
 
-Start with the [editable install](README.md#quick-start). Run `python examples/books.py` to confirm your environment before working on an adapter. No live accounts or service keys are needed for development.
+Start with the [editable install](README.md#development-install). Run `python examples/books.py` to confirm your environment before working on an adapter. No live accounts or service keys are needed for development.
 
 ## Local checks
 
@@ -38,4 +38,6 @@ Use [private reporting](SECURITY.md) for vulnerabilities. For other bugs, includ
 1. Set matching versions in `pyproject.toml` and `skimfox/__init__.py`. Start the dated section in [CHANGELOG.md](CHANGELOG.md) with a short English summary of what changed and any action users need to take.
 2. Run the offline checks above. Then, on the release candidate with the required accounts and keys, run `python scripts/record_release_acceptance.py`. Use `--only <channel>` to repeat specific channels and `--episode <url>` to supply a podcast episode. Live checks can use provider quota.
 3. Review the evidence and any explicitly approved waivers. Run `python scripts/check_release_acceptance.py`. Commit the updated `.github/release-acceptance.json` only for that tested source. Evidence expires after seven days. Changes to package code or dependency metadata require fresh evidence.
-4. After review and merge, tag the tested commit with `vX.Y.Z`. The release workflow checks the tag, tests, acceptance evidence and wheel before publishing the artifacts and release notes.
+4. For the first upload, register a [pending PyPI publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) for project `skimfox`, GitHub owner `thepeternemec`, repository `Skimfox`, workflow `release.yml` and environment `pypi`. Restrict the GitHub environment to release tags. Subsequent releases reuse the publisher.
+5. After review and merge, tag the tested commit with `vX.Y.Z` and push that tag. The [release workflow](.github/workflows/release.yml) checks the version, tests and acceptance record. It installs the wheel, source distribution and GitHub ZIP in separate environments. It publishes all three to GitHub and sends the same wheel and source distribution to PyPI using Trusted Publishing.
+6. Confirm the distributions on both services have matching SHA-256 digests. In a clean environment outside the checkout, run `pip install skimfox`, `skimfox version` and `skimfox channels --text`. If PyPI authentication fails after GitHub publication, correct the publisher settings and rerun only the failed job on the original workflow run.
