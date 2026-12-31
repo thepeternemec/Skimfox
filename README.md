@@ -14,22 +14,19 @@
 
 Skimfox gives AI agents a CLI and Python API for **15 sources**. Search GitHub, read Reddit discussions, fetch YouTube captions or explore European open data. Every request returns the same JSON structure, including source links and a record of which backends responded.
 
-```bash
-skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
-```
-
-Try it with the [Paris cycle network](https://data.europa.eu/data/datasets/https-opendata-paris-fr-explore-dataset-amenagements-cyclables-?locale=fr). You can search the European data portal without an account, browser or API key.
-
 ## Quick start
 
-Use Python 3.10 or newer in a fresh virtual environment. This installs the CLI and Python API from the [latest GitHub release](https://github.com/thepeternemec/Skimfox/releases/latest).
+Use Python 3.10 or newer in a fresh virtual environment. Install the CLI and Python API directly from the [latest GitHub release](https://github.com/thepeternemec/Skimfox/releases/latest). No account or API key is needed for this example.
 
 ```bash
 pip install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip
 skimfox channels --text
+skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
 ```
 
-The channel list works offline. See [installation options](docs/install.md) for PyPI availability, standalone tools and upgrades.
+The channel list works offline. The search queries the European data portal for datasets like the [Paris cycle network](https://data.europa.eu/data/datasets/https-opendata-paris-fr-explore-dataset-amenagements-cyclables-?locale=fr). You can run both commands without `skimfox setup`.
+
+For an isolated command-line tool, a pinned version or help upgrading, see the [installation guide](docs/install.md).
 
 ### Development install
 

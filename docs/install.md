@@ -1,6 +1,6 @@
 # Install or update Skimfox
 
-Use Python 3.10 or newer in a fresh virtual environment. Install the latest [GitHub release](https://github.com/thepeternemec/Skimfox/releases/latest) in one command.
+Use Python 3.10 or newer in a fresh virtual environment. Install directly from the [latest GitHub release](https://github.com/thepeternemec/Skimfox/releases/latest). No GitHub account, package registry login or API key is needed.
 
 ```bash
 pip install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip
@@ -16,7 +16,17 @@ To pin the first release, install the published wheel directly.
 pip install https://github.com/thepeternemec/Skimfox/releases/download/v1.7.0/skimfox-1.7.0-py3-none-any.whl
 ```
 
-The first PyPI upload is pending. Use `pip install skimfox` only after the project is published.
+Keep the URL in the install command. It selects the official Skimfox release. Pip downloads the dependencies from your configured Python package index.
+
+## Try a public search
+
+Search the [European data portal](https://data.europa.eu/) directly, without running setup or connecting a browser.
+
+```bash
+skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
+```
+
+If you only need public datasets, you can stop here. Some other actions use third-party tools, site accounts or paid transcription services. See [channel capabilities](../skimfox/skill/references/capabilities.md) before enabling them.
 
 ## Develop in a virtual environment
 
@@ -24,17 +34,15 @@ Follow the [quick start](../README.md#development-install) to install a local ed
 
 ## Install for an agent
 
-Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the command in its own tool environment. If `agent-reach` or `skimfox` is already installed, inspect its version and read the [migration notes](#migrate-an-existing-installation) first. If you already have this checkout, start in its root and skip cloning.
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the command in its own tool environment. If `agent-reach` or `skimfox` is already installed, inspect its version and read the [migration notes](#migrate-an-existing-installation) first. The public ZIP works without a local checkout.
 
 ```bash
-git clone https://github.com/thepeternemec/Skimfox.git
-cd Skimfox
-uv tool install .
+uv tool install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip
 skimfox version
 skimfox channels --text
 ```
 
-If the command is missing, run `uv tool update-shell` and open a new terminal.
+If the command is missing, run `uv tool update-shell` and open a new terminal. To work from a checkout instead, run `uv tool install .` in the repository root.
 
 ### Set up integrations
 
@@ -66,7 +74,7 @@ Use the interactive prompt for credentials, for example `skimfox configure groq-
 - **GitHub release.** Run `python -m pip install --upgrade https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip` in the same environment.
 - **Editable checkout.** From the checkout on the branch you follow, run `git pull --ff-only` and `python -m pip install -c constraints.txt -e ".[dev]"` in the activated environment. If you are developing a feature, integrate changes using your normal Git workflow.
 - **uv tool from a checkout.** After updating the checkout, run `uv tool install --force .` to replace that tool. If you previously ran setup, `skimfox update --sync-only` refreshes its tools and skill.
-- **Published Skimfox release.** `skimfox update --check` checks Skimfox on GitHub. If a newer release is available, `skimfox update` can upgrade a uv installation and refresh enabled tools and instructions. If GitHub has no public release, use the checkout workflow above.
+- **uv tool from a GitHub release.** Use `skimfox update --check` to check GitHub for a newer release. Run `skimfox update` to upgrade the tool and refresh its enabled integrations.
 
 ## Migrate an existing installation
 

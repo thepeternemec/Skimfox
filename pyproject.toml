@@ -2,7 +2,7 @@
 name = "skimfox"
 version = "1.7.0"
 description = "Skimfox gives AI agents one CLI and Python API to search European open data, GitHub, Reddit, YouTube and the wider web."
-readme = "PYPI.md"
+readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"

@@ -30,29 +30,50 @@ Old notes
     assert "Old notes" not in notes
 
 
-def test_pypi_metadata_and_instructions_match_the_cli():
+def test_package_metadata_and_instructions_match_the_cli():
     from importlib.metadata import distribution
 
     package = distribution("skimfox")
     assert package.version == __version__
     assert package.metadata["Description-Content-Type"].startswith("text/markdown")
-    description = (ROOT / "PYPI.md").read_text(encoding="utf-8").strip()
+    description = (ROOT / "README.md").read_text(encoding="utf-8").strip()
     assert package.metadata["Description"].strip() == description
-    assert "pip install skimfox" in description
+    install = "pip install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip"
+    assert install in description
+    assert install in (ROOT / "docs/install.md").read_text(encoding="utf-8")
     assert any(e.name == "skimfox" and e.group == "console_scripts" for e in package.entry_points)
 
 
-def test_pypi_only_receives_tested_python_distributions():
+def test_only_tag_pushes_publish_and_the_public_install_needs_no_credentials():
     workflow = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"))
+    # PyYAML reads an unquoted "on" as True under YAML 1.1.
+    triggers = workflow.get("on", workflow.get(True))
+    assert triggers["push"] == {"tags": ["v*"]}
+    assert "workflow_dispatch" in triggers
     jobs = workflow["jobs"]
+    assert set(jobs) == {"build", "release", "verify"}
+    assert workflow["permissions"] == {}
+    assert jobs["build"]["if"] == "github.event_name == 'push'"
+    assert jobs["build"]["permissions"] == {"contents": "read"}
+    assert jobs["release"]["needs"] == "build"
+    assert jobs["release"]["permissions"] == {"contents": "write"}
+    assert jobs["verify"]["needs"] == "release"
+    assert jobs["verify"].get("permissions", {}) == {}
+    assert "secrets." not in str(jobs["verify"])
+    assert "releases/latest/download/skimfox.zip" in str(jobs["verify"])
+
+
+def test_release_job_publishes_the_same_files_as_the_build():
+    jobs = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"))["jobs"]
     upload = next(s["with"] for s in jobs["build"]["steps"]
                   if s.get("uses", "").startswith("actions/upload-artifact@"))
-    assert set(upload["path"].splitlines()) == {"dist/*.whl", "dist/*.tar.gz"}
-    assert jobs["release"]["needs"] == "build"
-    publish = jobs["pypi"]
-    assert publish["needs"] == "release"
-    assert publish["environment"] == "pypi"
-    assert publish["permissions"] == {"id-token": "write"}
-    assert publish["steps"][0]["with"]["name"] == upload["name"]
-    assert publish["steps"][-1]["uses"].startswith("pypa/gh-action-pypi-publish@")
-    assert not any("run" in step for step in publish["steps"])
+    assert set(upload["path"].splitlines()) == {
+        "dist/*.whl", "dist/*.tar.gz", "dist/skimfox.zip", "dist/notes.md"
+    }
+    download = jobs["release"]["steps"][0]["with"]
+    assert download == {"name": upload["name"], "path": "dist"}
+    command = jobs["release"]["steps"][-1]["run"]
+    assert "gh release create" in command
+    assert "--verify-tag" in command
+    assert "dist/*.whl dist/*.tar.gz dist/skimfox.zip" in command
+    assert "--notes-file dist/notes.md" in command

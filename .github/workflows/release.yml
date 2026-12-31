@@ -1,13 +1,17 @@
 name: release
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Verify public Skimfox installation' || format('Publish Skimfox {0}', github.ref_name) }}
 
 on:
   push:
     tags: ["v*"]
+  # Manual runs only verify the latest public release. They never publish.
+  workflow_dispatch:
 
 permissions: {}
 
 jobs:
   build:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -47,10 +51,10 @@ jobs:
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*.whl dist/*.tar.gz
-          git archive --format=zip --prefix=skimfox/ -o skimfox.zip HEAD
-          python scripts/release_notes.py > notes.md
+          git archive --format=zip --prefix=skimfox/ -o dist/skimfox.zip HEAD
+          python scripts/release_notes.py > dist/notes.md
           cd "$RUNNER_TEMP"
-          for file in "$GITHUB_WORKSPACE"/dist/*.whl "$GITHUB_WORKSPACE"/dist/*.tar.gz "$GITHUB_WORKSPACE/skimfox.zip"; do
+          for file in "$GITHUB_WORKSPACE"/dist/*.whl "$GITHUB_WORKSPACE"/dist/*.tar.gz "$GITHUB_WORKSPACE/dist/skimfox.zip"; do
             venv="$RUNNER_TEMP/venv-$(basename "$file")"
             python -m venv "$venv"
             "$venv/bin/python" -m pip install --quiet "$file"
@@ -62,19 +66,13 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: python-distributions
+          name: github-release
           if-no-files-found: error
           path: |
             dist/*.whl
             dist/*.tar.gz
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: github-extras
-          if-no-files-found: error
-          path: |
-            skimfox.zip
-            notes.md
+            dist/skimfox.zip
+            dist/notes.md
 
   release:
     needs: build
@@ -84,27 +82,43 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: python-distributions
+          name: github-release
           path: dist
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: github-extras
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz skimfox.zip \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Skimfox $GITHUB_REF_NAME" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz dist/skimfox.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Skimfox $GITHUB_REF_NAME" --notes-file dist/notes.md
 
-  pypi:
+  verify:
     needs: release
+    if: "!cancelled() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch')"
     runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write
+    permissions: {}
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          name: python-distributions
-          path: dist
-      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+          python-version: "3.12"
+      - name: Install the public ZIP without a checkout or credentials
+        env:
+          AGENT_REACH_NO_UPDATE_CHECK: "1"
+        run: |
+          cd "$RUNNER_TEMP"
+          python -m venv verify
+          source verify/bin/activate
+          python -m pip --isolated install --no-cache-dir "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/skimfox.zip"
+          python -m pip check
+          skimfox version
+          skimfox channels --text
+          python - <<'PY'
+          import os
+          from importlib.metadata import version
+          from skimfox.api import list_channels
+
+          installed = version("skimfox")
+          if os.environ["GITHUB_EVENT_NAME"] == "push" and "v" + installed != os.environ["GITHUB_REF_NAME"]:
+              raise SystemExit(f"The public download points to a different version ({installed})")
+          if "eu" not in {channel["name"] for channel in list_channels()}:
+              raise SystemExit("European data channel missing from installed package")
+          PY
