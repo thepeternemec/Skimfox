@@ -4,6 +4,7 @@ Start with public search or a public page when that meets the request. Use `agen
 
 | Channel | Public sources may provide | Channel actions and limits |
 | --- | --- | --- |
+| European data portal (`eu`) | Dataset descriptions, publishers and formats on [data.europa.eu](https://data.europa.eu/) | `search` filters by catalogue country. `read` accepts a dataset ID or link. Check the language and machine translation fields in `raw`. Neither action downloads dataset files. |
 | GitHub | Public repositories, README files, issues and pull requests | `search` finds repositories. `read` includes the README when available or up to 50 issue or pull request comments. Private content depends on permissions. |
 | YouTube | Titles, descriptions and available captions | `search`, `read`, `subtitle`, `transcribe`. Only report captions when you have their text. Transcription uses a configured provider. There is no comments action. |
 | Bilibili | Search results, video descriptions and statistics | `search`, `read`, `hot`, `subtitle`. Subtitles cover the first part of a video and may require sign-in. There is no comments action. |

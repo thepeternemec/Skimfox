@@ -41,6 +41,7 @@ def test_channel_registry_contract():
 def test_channel_can_handle_contract():
     url_samples = {
         "github": "https://github.com/thepeternemec/Coco",
+        "eu": "https://data.europa.eu/data/datasets/velo-paris?locale=fr",
         "twitter": "https://x.com/user/status/1",
         "youtube": "https://youtube.com/watch?v=abc",
         "reddit": "https://reddit.com/r/python",

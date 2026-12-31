@@ -38,6 +38,24 @@ for response in (repo, search):
 - The default time budget is 30 seconds unless the action declares another value. Pass a finite positive number to override it. Browser preparation can take additional time.
 - The Python functions return dictionaries. The CLI adds console formatting, shell environment setup and cached update notices. In an embedded app, set proxy variables and executable search paths before starting Python if needed. The dispatcher can record backend health and rate limits in `~/.agent-reach/`. Set `HOME` to an isolated directory before importing the package to separate development state.
 
+## Work with multilingual datasets
+
+The [European data channel](../agent_reach/channels/eu.py) is a small example of a public API adapter. It uses the [data.europa.eu Search API](https://data.europa.eu/api/hub/search/) directly. It needs no sign-in, API key or browser.
+
+```python
+from agent_reach.api import run
+
+matches = run("eu", "search", query="pistes cyclables Paris", country="fr", lang="fr", limit=3)
+for item in matches["items"]:
+    source = item["raw"]
+    print(item["title"], source["title_language"], item["url"])
+    print(source["formats"], source["modified"])
+```
+
+Pass a result’s `url` to `read(url)` or use `run("eu", "read", target=item["raw"]["id"], lang="de")` to request different metadata for that record. Country codes filter catalogues. Language codes select from the portal’s existing text. Your query goes to the portal as written.
+
+The adapter chooses the requested language for each field separately, then English, then another available language. Check `raw.title_language` and `raw.description_language` before quoting either field. The corresponding `title_machine_translated` and `description_machine_translated` flags are null when the portal provides no translation information. A catalogue entry can describe several files. Verify licences and contents with the publisher before using them.
+
 ## Understand a result
 
 This is a representative response from the [offline books example](../examples/books.py). Elapsed time varies.

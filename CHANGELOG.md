@@ -2,10 +2,11 @@
 
 ## [Unreleased]
 
+- Search the European data portal with `eu search` and inspect a dataset with `eu read`. Filter by catalogue country, choose a preferred language and see where the portal flags machine translation.
 - Coco now opens in English. Channel descriptions, setup reports, errors and agent references use English. The Chinese agent template remains available with `AGENT_REACH_LANG=zh`.
 - Explore a single channel with `agent-reach channels github --text` and inspect arguments with `agent-reach github search --help`.
 - Import `list_channels`, `run` and `read` from `agent_reach.api`. You can pass your own channel instance to `run`. Try [the offline example](examples/books.py).
-- YouTube captions prefer English by default. Override the order with `--lang`. The dedicated CloakBrowser profile defaults to English.
+- YouTube captions prefer English by default. Override the order with `--lang`. The dedicated CloakBrowser profile uses British English (`en-GB`).
 - Updates now follow Coco releases. A successful local example no longer creates an installation record.
 
 ## Upstream history

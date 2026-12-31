@@ -54,6 +54,7 @@ Discover
   agent-reach version                     Show the version and installation method
 
 Query
+  agent-reach eu search "pistes cyclables Paris" --country fr --lang fr --limit 3
   agent-reach github search "sqlite" --limit 3
   agent-reach read https://github.com/thepeternemec/Coco
   agent-reach <channel> <action> [args] [--backend NAME] [--timeout SECONDS]

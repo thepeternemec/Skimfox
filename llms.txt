@@ -1,6 +1,6 @@
 # Coco
 
-> English-first fork of Agent Reach. Query read-only platform content via the agent-reach CLI or agent_reach.api in Python. Install the Coco checkout. An unrelated project owns the same package name on PyPI.
+> Search European open data and the wider web with Coco, an English-first fork of Agent Reach. Query read-only platform content via the agent-reach CLI or agent_reach.api in Python. Install the Coco checkout. An unrelated project owns the same package name on PyPI.
 
 ## Start
 
@@ -12,6 +12,7 @@
 ## Commands
 
 - `agent-reach channels` returns the channel catalog as JSON. Use `agent-reach channels github --text` or `agent-reach github search --help` for human-readable usage.
+- `agent-reach eu search "pistes cyclables Paris" --country fr --lang fr --limit 3` searches [data.europa.eu](https://data.europa.eu/). `agent-reach eu read <id-or-link>` returns catalogue metadata. Check `raw` for language and translation flags.
 - `agent-reach github search "sqlite" --limit 3 --backend github-api` queries public GitHub repositories.
 - `agent-reach read <url>` selects a reader. `--backend public-web` restricts supported actions to public results.
 - Query results have schema_version, ok, channel, action, backend, items, meta and error. Check ok and error.code. Inspect meta.attempts and the public content scope before claiming completeness.

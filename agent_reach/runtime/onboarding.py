@@ -22,6 +22,10 @@ class _Guide:
 
 
 _GUIDES = {
+    "eu": _Guide(
+        "European data portal", "Public dataset metadata from data.europa.eu, searchable by country and language",
+        limits=("Descriptions may be machine translated. Dataset files stay with their publishers.",),
+    ),
     "web": _Guide("Web", "Search and read public pages"),
     "github": _Guide("GitHub", "Repositories, README files, issues, pull requests and comments"),
     "youtube": _Guide(

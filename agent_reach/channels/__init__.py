@@ -8,6 +8,7 @@ from typing import List, Optional
 from .base import Channel
 from .bilibili import BilibiliChannel
 from .boss import BossChannel
+from .eu import EuropeanDataChannel
 from .facebook import FacebookChannel
 from .github import GitHubChannel
 from .instagram import InstagramChannel
@@ -23,6 +24,7 @@ from .youtube import YouTubeChannel
 
 ALL_CHANNELS: List[Channel] = [
     GitHubChannel(),
+    EuropeanDataChannel(),
     TwitterChannel(),
     YouTubeChannel(),
     RedditChannel(),

@@ -1,13 +1,14 @@
 [project]
 name = "agent-reach"
 version = "1.6.2"
-description = "Coco provides a Python API and JSON CLI for searching and reading GitHub, YouTube, the web and other platforms."
+description = "A Python API and JSON CLI for European open data, GitHub, Reddit, YouTube and the wider web."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [{name = "Neo Reid"}]
 keywords = [
     "ai-agent", "llm-tools", "agent-infrastructure",
+    "open-data", "data-europa-eu", "europe",
     "web-reader", "web-scraper", "search",
     "twitter-scraper", "reddit-scraper", "youtube-transcript",
     "bilibili", "xiaohongshu",
