@@ -2,17 +2,19 @@
 
 ## [Unreleased]
 
-- Install Skimfox directly from GitHub using pip or uv. The release workflow verifies the public ZIP in a clean environment without credentials. Maintainers can repeat the check without publishing a new version.
+- Use `pip install https://skimfox.vercel.app` for the latest GitHub release. For uv, use `uv tool install https://skimfox.vercel.app/skimfox.zip`. The release workflow verifies the public ZIP in a clean environment without credentials. Maintainers can repeat the check without publishing a new version.
 
 ## [1.7.0] - 2026-12-31
 
-This is the first Skimfox release. The version continues from Agent Reach 1.6.2. It includes 15 channels and 42 actions with a shared JSON format. For a first run with Python 3.10 or newer, install the wheel in a fresh virtual environment.
+This is the first Skimfox release. The version continues from Agent Reach 1.6.2. It includes 15 channels and 42 actions with a shared JSON format. Install the latest Skimfox release in a fresh Python 3.10+ environment. No account is needed.
 
 ```bash
-pip install https://github.com/thepeternemec/Skimfox/releases/download/v1.7.0/skimfox-1.7.0-py3-none-any.whl
+pip install https://skimfox.vercel.app
 skimfox channels --text
 skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
 ```
+
+To pin this version, install the [Skimfox 1.7.0 wheel](https://github.com/thepeternemec/Skimfox/releases/download/v1.7.0/skimfox-1.7.0-py3-none-any.whl).
 
 ### Highlights
 

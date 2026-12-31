@@ -48,9 +48,12 @@ def test_package_metadata_and_instructions_match_the_cli():
     assert package.metadata["Description-Content-Type"].startswith("text/markdown")
     description = (ROOT / "README.md").read_text(encoding="utf-8").strip()
     assert package.metadata["Description"].strip() == description
-    install = "pip install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip"
+    install = "pip install https://skimfox.vercel.app"
     assert install in description
-    assert install in (ROOT / "docs/install.md").read_text(encoding="utf-8")
+    guide = (ROOT / "docs/install.md").read_text(encoding="utf-8")
+    assert install in guide and install in (ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert "uv tool install https://skimfox.vercel.app/skimfox.zip" in guide
+    assert "pip install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip" in guide
     assert any(e.name == "skimfox" and e.group == "console_scripts" for e in package.entry_points)
 
 
@@ -70,7 +73,10 @@ def test_only_tag_pushes_publish_and_the_public_install_needs_no_credentials():
     assert jobs["verify"]["needs"] == "release"
     assert jobs["verify"].get("permissions", {}) == {}
     assert "secrets." not in str(jobs["verify"])
-    assert "releases/latest/download/skimfox.zip" in str(jobs["verify"])
+    verify = jobs["verify"]["steps"][-1]["run"]
+    assert "releases/latest/download/skimfox.zip" in verify
+    assert "https://skimfox.vercel.app" in verify
+    assert "thepeternemec/Skimfox" in verify
 
 
 def test_release_job_publishes_the_same_files_as_the_build():

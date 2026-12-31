@@ -1,6 +1,6 @@
 # Skimfox
 
-> Skimfox gives AI agents read-only access to 15 sources including the European data portal, GitHub, Reddit and YouTube. Use the `skimfox` CLI or `skimfox.api` in Python. Install directly from the public GitHub release with `pip install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip`. No sign-in is required for installation or public European data searches.
+> Skimfox gives AI agents read-only access to 15 sources including the European data portal, GitHub, Reddit and YouTube. Use the `skimfox` CLI or `skimfox.api` in Python. Install with `pip install https://skimfox.vercel.app`. The link redirects to the public GitHub release. No sign-in is required for installation or public European data searches.
 
 ## Start
 

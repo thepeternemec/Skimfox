@@ -107,7 +107,17 @@ jobs:
           cd "$RUNNER_TEMP"
           python -m venv verify
           source verify/bin/activate
-          python -m pip --isolated install --no-cache-dir "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/skimfox.zip"
+          install_url="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/skimfox.zip"
+          # Forks should verify their own archive.
+          if [ "$GITHUB_REPOSITORY" = "thepeternemec/Skimfox" ]; then
+            shortcut="https://skimfox.vercel.app"
+            for url in "$shortcut" "$shortcut/skimfox.zip"; do
+              destination="$(curl -fsS --max-time 20 --retry 2 -o /dev/null -w '%{redirect_url}' "$url")"
+              test "$destination" = "$install_url"
+            done
+            install_url="$shortcut"
+          fi
+          python -m pip --isolated install --no-cache-dir "$install_url"
           python -m pip check
           skimfox version
           skimfox channels --text

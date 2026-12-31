@@ -16,10 +16,15 @@ Skimfox gives AI agents a CLI and Python API for **15 sources**. Search GitHub, 
 
 ## Quick start
 
-Use Python 3.10 or newer in a fresh virtual environment. Install the CLI and Python API directly from the [latest GitHub release](https://github.com/thepeternemec/Skimfox/releases/latest). No account or API key is needed for this example.
+Install the CLI and Python API in a fresh environment with Python 3.10 or newer.
 
 ```bash
-pip install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip
+pip install https://skimfox.vercel.app
+```
+
+The short link redirects to the [latest GitHub release](https://github.com/thepeternemec/Skimfox/releases/latest). Try these commands without signing in or adding an API key.
+
+```bash
 skimfox channels --text
 skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
 ```
