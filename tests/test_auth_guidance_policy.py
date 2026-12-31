@@ -65,9 +65,7 @@ def test_public_guidance_never_installs_the_unrelated_pypi_package():
         for line_number, line in enumerate(
             path.read_text(encoding="utf-8").splitlines(), 1
         ):
-            if bare_install.search(line) and (
-                "github.com/Panniantong/agent-reach" not in line
-            ):
+            if bare_install.search(line):
                 violations.append(
                     f"{path.relative_to(ROOT)}:{line_number}: {line.strip()}"
                 )

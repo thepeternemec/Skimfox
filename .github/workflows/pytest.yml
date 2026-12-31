@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
@@ -23,19 +26,22 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: constraints.txt
 
       - name: Install package and test deps
         run: |
           python -m pip install --upgrade pip
-          pip install -c constraints.txt -e .[dev]
+          python -m pip install -c constraints.txt -e ".[dev]"
 
       - name: Run tests
         run: |
-          pytest -q
+          python -m pytest -q
 
-      - name: Type-check
+      - name: Lint and type-check
         run: |
-          mypy agent_reach
+          python -m ruff check agent_reach examples scripts tests
+          python -m mypy agent_reach examples
 
   windows-test:
     runs-on: windows-latest
@@ -57,7 +63,7 @@ jobs:
         shell: bash
         run: |
           export PATH="/c/Program Files/Git/bin:/c/Program Files/Git/usr/bin:$PATH"
-          pytest -q
+          python -m pytest -q
 
   # Editable installs (-e) never exercise wheel packaging, so a broken wheel
   # can pass tests and still fail every real `pip install` from source.
@@ -87,8 +93,11 @@ jobs:
           dupes = [n for n, c in collections.Counter(names).items() if c > 1]
           assert not dupes, f"duplicate entries in wheel: {dupes}"
           for path in (
+              "agent_reach/__main__.py",
+              "agent_reach/api.py",
+              "agent_reach/py.typed",
               "agent_reach/skill/SKILL.md",
-              "agent_reach/skill/SKILL_en.md",
+              "agent_reach/skill/SKILL_zh.md",
               "agent_reach/skill/references/sessions.md",
               "agent_reach/skill/references/maintenance.md",
               "agent_reach/skill/references/capabilities.md",
@@ -106,13 +115,20 @@ jobs:
         run: |
           python -m venv /tmp/smoke
           /tmp/smoke/bin/pip install --quiet dist/*.whl
+          cd "$RUNNER_TEMP"
           /tmp/smoke/bin/agent-reach version
-          cd /tmp && /tmp/smoke/bin/agent-reach channels | /tmp/smoke/bin/python -c "import json, sys; d = json.load(sys.stdin); assert d['ok'] and d['channels'], d; print(f\"channels OK: {len(d['channels'])}\")"
-          cd /tmp && /tmp/smoke/bin/python -c "import agent_reach; from importlib.resources import files; assert (files('agent_reach')/'skill'/'SKILL.md').is_file(); print('SKILL.md ships in site-packages OK')"
+          /tmp/smoke/bin/python -m agent_reach channels github --text
+          /tmp/smoke/bin/python "$GITHUB_WORKSPACE/examples/books.py"
+          /tmp/smoke/bin/python - <<'PY'
+          from agent_reach.api import list_channels, run
+          assert any(ch["name"] == "github" for ch in list_channels())
+          assert run("github", "search", query="")["error"]["code"] == "BAD_INPUT"
+          PY
+          /tmp/smoke/bin/agent-reach channels | /tmp/smoke/bin/python -c "import json, sys; d = json.load(sys.stdin); assert d['ok'] and d['channels'], d; print(f\"channels OK: {len(d['channels'])}\")"
+          /tmp/smoke/bin/python -c "import agent_reach; from importlib.resources import files; assert (files('agent_reach')/'skill'/'SKILL.md').is_file(); print('SKILL.md ships in site-packages OK')"
 
-  # Most users are on 1.5 (installed with pipx). Rehearse the documented
-  # upgrade (docs/install.md, "Upgrade from 1.5") on every OS: the new copy must win on PATH,
-  # keep the old config, explain the upgrade and remove the old pipx copy.
+  # Exercise migration from the upstream 1.5 pipx package to this checkout.
+  # Only the historical fixture comes from upstream.
   upgrade-from-1-5:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -139,8 +155,8 @@ jobs:
 
       - name: Install 1.5 the way its install guide said (pipx)
         run: |
-          git fetch --tags --force https://github.com/Panniantong/Agent-Reach.git 'refs/tags/v1.5.0:refs/tags/v1.5.0' || true
-          git worktree add ../v15 v1.5.0
+          git fetch --no-tags https://github.com/Panniantong/Agent-Reach.git refs/tags/v1.5.0
+          git worktree add --detach ../v15 FETCH_HEAD
           # Newer pipx refuses the runner's shared PIPX_HOME (/opt/pipx); give it a private one.
           export PIPX_HOME="$RUNNER_TEMP/pipx" PIPX_BIN_DIR="$RUNNER_TEMP/pipx-bin"
           echo "PIPX_HOME=$PIPX_HOME" >> "$GITHUB_ENV"

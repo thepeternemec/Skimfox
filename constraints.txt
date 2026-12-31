@@ -1,6 +1,6 @@
-# Agent Reach tested dependency set
+# Coco tested dependency set
 # Usage:
-#   pip install -c constraints.txt -e .[dev]
+#   python -m pip install -c constraints.txt -e ".[dev]"
 
 requests==2.32.5
 loguru==0.7.3

@@ -8,12 +8,9 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in Agent-Reach, please report 
-it responsibly by using GitHub's private security advisory feature:
+Please report vulnerabilities affecting Coco through [GitHub private reporting](https://github.com/thepeternemec/Coco/security/advisories/new) when available. If private reporting is unavailable, contact the repository owner privately to arrange a reporting channel. For defects shared with the upstream project, use [Agent Reach's private reporting channel](https://github.com/Panniantong/Agent-Reach/security/advisories/new).
 
-👉 **[Report a vulnerability](https://github.com/Panniantong/Agent-Reach/security/advisories/new)**
-
-Please do NOT open a public GitHub issue for security vulnerabilities.
+Keep vulnerability details out of public issues. Redact credentials, personal information and session data.
 
 ## What to Include
 
@@ -47,5 +44,5 @@ The following are considered in scope:
 
 ## Credits
 
-We appreciate responsible disclosure and will credit researchers 
+We appreciate responsible disclosure and will credit researchers
 in our release notes unless anonymity is requested.

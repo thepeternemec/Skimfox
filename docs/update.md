@@ -1,3 +1,3 @@
-# Update Agent Reach
+# Update Coco
 
-Installing and updating now use one guide. Follow [install.md](https://raw.githubusercontent.com/Panniantong/Agent-Reach/main/docs/install.md) from step 0: it checks the installed version and updates, or upgrades from 1.5 and earlier, as needed.
+Use the [update instructions](install.md#update) for an editable checkout, a uv tool installation or a published release. If you are switching from Agent Reach, read the [migration notes](install.md#migrate-an-existing-installation) before replacing the current command.

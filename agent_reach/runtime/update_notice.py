@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Optional
@@ -17,7 +18,7 @@ from agent_reach.utils.paths import (
 
 from . import state
 
-REPO = "Panniantong/Agent-Reach"
+REPO = "thepeternemec/Coco"
 FETCH_TIMEOUT = 10.0
 NOTES_MAX = 2000
 
@@ -37,8 +38,14 @@ def fetch_latest(timeout: float = FETCH_TIMEOUT) -> dict:
     """{latest, notes} of the latest GitHub release. Raises on network errors."""
     req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest",
                                  headers={"User-Agent": "agent-reach", "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        rel = json.loads(resp.read())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            rel = json.loads(resp.read())
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404:
+            raise
+        # A fork can have a default branch but no published releases.
+        return {"latest": None, "notes": "No public Coco release is available from GitHub."}
     return {"latest": str(rel.get("tag_name", "")).lstrip("v"), "notes": (rel.get("body") or "")[:NOTES_MAX]}
 
 
@@ -46,7 +53,7 @@ def write_cache(info: dict) -> None:
     make_private_dir(state.root())
     state.remember_path(cache_path(), "explicit update check")
     atomic_write_private_text(cache_path(), json.dumps(
-        {"checked_at": state.now(), "latest": info["latest"], "notes": info["notes"]}, ensure_ascii=False))
+        {"repo": REPO, "checked_at": state.now(), "latest": info["latest"], "notes": info["notes"]}, ensure_ascii=False))
 
 
 def read_cache() -> Optional[dict]:
@@ -54,7 +61,7 @@ def read_cache() -> Optional[dict]:
         data = json.loads(read_small_text_no_follow(cache_path(), max_bytes=64 * 1024) or "null")
     except (OSError, ValueError, PrivatePathError):
         return None
-    return data if isinstance(data, dict) else None
+    return data if isinstance(data, dict) and data.get("repo") == REPO else None
 
 
 def notice() -> Optional[dict]:

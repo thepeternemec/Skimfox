@@ -1,5 +1,7 @@
 # Dedicated browser and release policy implementation plan
 
+> Historical Agent Reach design notes. For current Coco behavior, see the [installation guide](../install.md) and [session reference](../../agent_reach/skill/references/sessions.md).
+
 **Goal:** Respect all eight user rules and fix the five reviewed defects, without claiming a release or a channel pass from unit tests.
 
 **Architecture:** Keep one Reach-owned Cloak profile and watcher. Keep the verified official OpenCLI 1.8.7 Bridge path. The user approved Bridge supervision bound to the dedicated browser lifetime after official 2.0.1 CDP failed the new Xiaohongshu layout. Personal-browser login is never inspected. Browser login happens only in this profile. BOSS detail uses an existing upstream browser-backed action. Owned paths and failed cleanup remain visible in the local ledger.

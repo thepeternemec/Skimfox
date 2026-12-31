@@ -1,61 +1,64 @@
-# Install or update Agent Reach
+# Install or update Coco
 
-For the AI doing the work. This one guide covers a fresh install, an update, and an upgrade from 1.5 or earlier. Run every command yourself. Each `agent-reach` command (1.6 and later) prints one JSON object; read `ok`, `result` and `error.hint`.
+Choose the installation that fits your work. Coco uses the same `agent-reach` command, package name and local state as Agent Reach. The similarly named PyPI project is unrelated. Always install from a Coco checkout.
 
-> ⚠️ The PyPI package named `agent-reach` is NOT this project. Never install it from PyPI; only use the GitHub URL below.
+## Develop in a virtual environment
 
-## 0. Before you start
+Follow the [quick start](../README.md#quick-start) to install a local editable copy and the pinned development tools. An editable install picks up Python changes immediately. You can run the offline example, list channels and query public APIs without installing a skill or a dedicated browser.
 
-- You must be able to run terminal commands. If you can't, tell the user: "Please turn on command execution for me in my settings, then ask again."
-- Is it already installed? Run `agent-reach version`:
-  - it prints JSON (1.6 and later) → go to [Update](#update).
-  - it prints a plain line like `Agent Reach v1.5.0` → go to [Upgrade from 1.5 or earlier](#upgrade-from-15-or-earlier).
-  - `agent-reach` is not found → continue below.
-- `uv` missing (`uv --version` fails)? Tell the user: "I'm installing uv, a small tool that installs command-line programs. It needs no admin password." Then run:
-  - macOS / Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-  - Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
-  - Still `uv: command not found`? Open a new shell and try again.
+## Install for an agent
 
-## 1. Install and set up
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the command in its own tool environment. If another `agent-reach` is already installed, inspect `agent-reach version` and the [migration notes](#migrate-an-existing-installation) first. If you already have this checkout, start in its root and skip cloning.
 
 ```bash
-uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
-agent-reach setup
+git clone https://github.com/thepeternemec/Coco.git
+cd Coco
+uv tool install .
+agent-reach version
+agent-reach channels --text
 ```
 
-`agent-reach` not found after install? Run `uv tool update-shell` and open a new shell.
+If the command is missing, run `uv tool update-shell` and open a new terminal.
 
-`setup` turns on the default channels and installs the agent skill.
+### Set up integrations
 
-## 2. Report to the user
+Run setup when you want to install the default channels' tools and register the agent instructions. Setup writes to `~/.agent-reach/`, places the skill in `~/.agents/skills/agent-reach/` and can create links or copies in detected agents' skill folders. It can migrate an older Agent Reach installation. Review the migration notes first if you already use it.
 
-Show `result.installation_report.markdown` to the user as is. The program generates it; do not rewrite, reorder or add to it.
+```bash
+agent-reach setup --text
+agent-reach doctor --text
+```
+
+For automation, omit `--text` and read the JSON. Inspect `result.default_channels` for individual failures even when the command completed. The generated setup summary is in `result.installation_report.markdown`. A successful installation does not verify live access.
+
+The installed skill defaults to English on every system. Set `AGENT_REACH_LANG=zh` before setup to select the optional Chinese skill template. CLI messages and reference documents remain in English.
+
+## Enable only what you use
+
+```bash
+agent-reach channels reddit --text
+agent-reach add reddit
+agent-reach check reddit --search --text
+```
+
+Adding a browser channel can install dependencies and prepare a dedicated browser. Before the first request, read [how sessions are reused](../agent_reach/skill/references/sessions.md). A connected local browser can supply that site's session. If a necessary action returns `NEED_LOGIN`, the user can run `agent-reach login reddit` and complete sign-in themselves.
+
+Use the interactive prompt for credentials, for example `agent-reach configure groq-key`. Keep values out of chat and shell history.
 
 ## Update
 
-```bash
-agent-reach update
-```
+- **Editable checkout.** From the checkout on the branch you follow, run `git pull --ff-only` and `python -m pip install -c constraints.txt -e ".[dev]"` in the activated environment. If you are developing a feature, integrate changes using your normal Git workflow.
+- **uv tool from a checkout.** After updating the checkout, run `uv tool install --force .` to replace that tool. If you previously ran setup, `agent-reach update --sync-only` refreshes its tools and skill.
+- **Published Coco release.** `agent-reach update --check` checks Coco on GitHub. If a newer release is available, `agent-reach update` can upgrade a uv installation and refresh enabled tools and instructions. If GitHub has no public release, use the checkout workflow above.
 
-It upgrades the program, every added channel's tools and the skill. Tell the user each line of `result.user_actions`, and show `result.installation_report.markdown` as is when it is present. If it fails, `error.hint` holds the exact command to run.
+## Migrate an existing installation
 
-## Upgrade from 1.5 or earlier
+Coco uses `~/.agent-reach/` and the `agent-reach` skill name. Switching between forks can replace the active command, linked instructions and shared settings. If you want to keep both environments independent, use a separate user account or container.
 
-1.6 is installed with uv; 1.5 was installed with pipx or pip. Tell the user: "This is a big upgrade. Your keys and settings are kept; I'm moving Agent Reach to the new installer." Then:
+For a deliberate migration, back up your configuration privately, then run `uv tool install --force .` from the Coco checkout. Open a new terminal and confirm `agent-reach version` reports the uv installation. On migration from 1.5 or earlier, `agent-reach setup` preserves configuration, can remove older program copies and reports suggested channels. Review the installation report before enabling more channels.
 
-1. Install uv if it is missing (see step 0).
-2. Install 1.6:
-   ```bash
-   uv tool install --force https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
-   ```
-3. Open a new shell and check `agent-reach version` prints JSON. If it still prints the old line, run `uv tool update-shell`, open a new shell and check again.
-4. Run `agent-reach setup`. It keeps `~/.agent-reach/config.yaml`, removes the old Agent Reach program (only Agent Reach itself, never the user's other tools) and refreshes the skill for every AI.
-5. Show `result.installation_report.markdown` to the user as is. It explains what changed and which old channels they can add back.
+## Remove
 
-## Later
+Preview the affected files with `agent-reach uninstall --dry-run`. Only after reviewing the list, use `agent-reach uninstall` to remove managed state and instructions. Remove the uv tool separately with `uv tool uninstall agent-reach`. For an editable installation, deactivate the virtual environment when finished.
 
-- The user just says what they want, e.g. "add Xiaohongshu" → `agent-reach add <channel>`; "remove V2EX" → `agent-reach remove <channel>`.
-- Keys are entered by the user, e.g. a Groq key for Xiaoyuzhou transcription: `agent-reach configure groq-key`.
-- Everything else (usage, login, browser) is covered by the installed skill.
-
-Problems and rolling back: [troubleshooting.md](troubleshooting.md).
+[See troubleshooting](troubleshooting.md) for missing tools, logins, connection errors and recovery.

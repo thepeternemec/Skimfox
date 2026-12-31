@@ -32,9 +32,9 @@ PREREQS = ("node", "uv", "ffmpeg", "chrome")
 
 
 def _channels():
-    from .cli import unified_channels
+    from agent_reach.channels import get_all_channels
 
-    return unified_channels()
+    return get_all_channels()
 
 
 def _channel(name: str):
@@ -418,18 +418,17 @@ def skill_dir() -> Path:
 
 
 def _skill_lang() -> str:
-    for var in ("AGENT_REACH_LANG", "LC_ALL", "LC_MESSAGES", "LANG"):
-        v = os.environ.get(var, "").strip().lower()
-        if v.startswith("en"):
-            return "en"
-    return "zh"
+    """Always use English unless the user explicitly selects the Chinese skill."""
+    value = os.environ.get("AGENT_REACH_LANG", "").strip().lower()
+    return "zh" if value.startswith("zh") else "en"
 
 
 def render_skill(lang: Optional[str] = None) -> str:
     from importlib.resources import files
 
     lang = lang or _skill_lang()
-    template = files("agent_reach").joinpath("skill").joinpath("SKILL_en.md" if lang == "en" else "SKILL.md").read_text("utf-8")
+    filename = "SKILL_zh.md" if lang == "zh" else "SKILL.md"
+    template = files("agent_reach").joinpath("skill").joinpath(filename).read_text("utf-8")
     labels = {"default": "default", "optional": "optional", "experimental": "experimental"}
     rows = ["| channel | level | actions | login |", "|---|---|---|---|"]
     for ch in _channels():
@@ -755,7 +754,7 @@ def setup() -> dict:
         report["path"] = str(atomic_write_private_text(state.root() / "installation-report.md", markdown))
     except (OSError, PrivatePathError):
         # The receipt remains in stdout even if its local copy cannot be saved.
-        report["write_error"] = "安装报告未能保存；完整表格仍在 installation_report.markdown。"
+        report["write_error"] = "Could not save the setup report. The full table is in installation_report.markdown."
     result["installation_report"] = report
     if migration:
         state.mutate(lambda saved: saved.__setitem__("migration_reported", True))
@@ -772,7 +771,7 @@ def _retired_mcp_notice() -> list:
 # ── update ──
 
 def update_check() -> dict:
-    """Live check of the latest release; also refreshes the background notice cache."""
+    """Live check of the latest release; also refreshes the release notice cache."""
     try:
         rel = update_notice.fetch_latest(timeout=15)
     except Exception as exc:  # noqa: BLE001
@@ -784,7 +783,7 @@ def update_check() -> dict:
     return {
         "current": __version__,
         "latest": rel["latest"],
-        "update_available": update_notice.version_tuple(rel["latest"]) > update_notice.version_tuple(__version__),
+        "update_available": update_notice.version_tuple(rel["latest"] or "") > update_notice.version_tuple(__version__),
         "notes": rel["notes"],
     }
 
@@ -942,6 +941,10 @@ def update(check_only: bool = False) -> dict:
     info = update_check()
     if check_only:
         return info
+    if not info["latest"]:
+        return {**info, "upgraded": False, "user_actions": [
+            "No public Coco release is available. To update a source install, pull the latest changes with Git."
+        ]}
     method = install_method()
     if method == "other":
         return _move_to_uv(info)

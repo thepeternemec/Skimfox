@@ -6,6 +6,7 @@ import sys
 
 import pytest
 
+from agent_reach import channels
 from agent_reach.channels import bilibili
 from agent_reach.runtime import cli, sessions, state, tools
 from agent_reach.runtime.result import ReachError
@@ -15,7 +16,7 @@ from agent_reach.runtime.result import ReachError
 def credential(monkeypatch):
     root = sessions.session_dir("bili-cli") / ".bilibili-cli"
     root.mkdir()
-    monkeypatch.setattr(cli, "get_all_channels", lambda: [bilibili.BilibiliChannel()])
+    monkeypatch.setattr(channels, "ALL_CHANNELS", [bilibili.BilibiliChannel()])
     monkeypatch.setattr(tools, "resolve", lambda name: "fake-bili")
     monkeypatch.setattr(cli.subprocess, "call", lambda *args, **kwargs: 0)
     monkeypatch.setattr(bilibili, "_reuse_subtitle_login", lambda timeout: None)
@@ -89,7 +90,7 @@ def test_login_child_uses_utf8_for_interactive_output(monkeypatch, capfd):
     root = sessions.session_dir("bili-cli") / ".bilibili-cli"
     root.mkdir()
     (root / "credential.json").write_text('{"sessdata":"test-session-cookie"}', encoding="utf-8")
-    monkeypatch.setattr(cli, "get_all_channels", lambda: [bilibili.BilibiliChannel()])
+    monkeypatch.setattr(channels, "ALL_CHANNELS", [bilibili.BilibiliChannel()])
     monkeypatch.setattr(tools, "resolve", lambda name: "fake-bili")
     monkeypatch.setattr(bilibili, "_reuse_subtitle_login", lambda timeout: None)
     monkeypatch.setenv("PYTHONUTF8", "0")

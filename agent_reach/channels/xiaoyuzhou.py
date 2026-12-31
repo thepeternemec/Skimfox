@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Xiaoyuzhou Podcast (小宇宙播客) — transcribe podcasts via Groq Whisper API."""
+"""Xiaoyuzhou Podcast — transcribe podcasts via Groq Whisper API."""
 
 import os
 
@@ -15,7 +15,7 @@ _SCRIPT = os.path.join(os.path.dirname(os.path.dirname(__file__)), "scripts", "t
 
 class XiaoyuzhouChannel(Channel):
     name = "xiaoyuzhou"
-    description = "小宇宙播客转文字"
+    description = "Xiaoyuzhou podcast transcription"
 
     level = "optional"
     prereqs = ("ffmpeg",)
@@ -52,7 +52,7 @@ class XiaoyuzhouChannel(Channel):
         if not key:
             raise ReachError(
                 NEED_SETUP, "no Groq API key configured",
-                hint="Ask the user for a free key from https://console.groq.com, then run `agent-reach configure groq-key`.",
+                hint="Have the user enter their key privately with `agent-reach configure groq-key`.",
             )
         from agent_reach.runtime.tools import ffmpeg_path
 

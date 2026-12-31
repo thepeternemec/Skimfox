@@ -7,6 +7,7 @@ import urllib.error
 
 import pytest
 
+from agent_reach import channels
 from agent_reach.channels.base import Action, Channel, Param
 from agent_reach.channels.github import _parse_target
 from agent_reach.channels.v2ex import _parse_topic_id
@@ -31,7 +32,7 @@ def test_console_entry_respects_end_of_options(monkeypatch, capsys, args, query,
     logging_modes = []
     monkeypatch.setattr(entry.sys, "argv", ["agent-reach", *args])
     monkeypatch.setattr(entry, "_configure_logging", logging_modes.append)
-    monkeypatch.setattr(unified, "unified_channels", lambda: [channel])
+    monkeypatch.setattr(channels, "ALL_CHANNELS", [channel])
 
     with pytest.raises(SystemExit) as exited:
         entry.main()
@@ -171,7 +172,7 @@ def test_error_messages_do_not_leak_url_credentials():
 @pytest.fixture
 def fake_cli(monkeypatch):
     ch = FakeChannel()
-    monkeypatch.setattr(unified, "get_all_channels", lambda: [ch])
+    monkeypatch.setattr(channels, "ALL_CHANNELS", [ch])
     return ch
 
 
@@ -344,7 +345,7 @@ class SessionChannel(FakeChannel):
 def session_cli(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
     ch = SessionChannel()
-    monkeypatch.setattr(unified, "get_all_channels", lambda: [ch, FakeChannel()])
+    monkeypatch.setattr(channels, "ALL_CHANNELS", [ch, FakeChannel()])
     return tmp_path
 
 
@@ -626,7 +627,7 @@ def test_login_opens_site_in_dedicated_browser(capsys, monkeypatch, fake_browser
         name = "web2"
         login_url = "https://example.test/login"
 
-    monkeypatch.setattr(unified, "get_all_channels", lambda: [BrowserChannel()])
+    monkeypatch.setattr(channels, "ALL_CHANNELS", [BrowserChannel()])
     from agent_reach.runtime import manage
     added = []
     # Hermetic: no check of the real OpenCLI install on this machine.
@@ -699,3 +700,9 @@ def test_open_login_window_without_extension_is_busy_not_closed(fake_browser):
         browser.setup()
     assert info.value.code == "BUSY"
     assert fake_browser["running"] and fake_browser["launches"] == 1
+
+
+def test_help_after_end_of_options_is_a_literal_query(fake_cli, capsys):
+    code, out = _run(capsys, ["fake", "search", "--", "--help"])
+    assert code == 0 and out["ok"]
+    assert fake_cli.calls[0][1]["query"] == "--help"

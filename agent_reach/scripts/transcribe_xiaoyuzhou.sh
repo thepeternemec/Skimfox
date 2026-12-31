@@ -1,10 +1,10 @@
 #!/bin/bash
-# 小宇宙播客转文字脚本
-# 用法: bash transcribe.sh [--polish] <小宇宙链接> [输出文件路径]
-# 环境变量: GROQ_API_KEY (必须)
+# Transcribe a Xiaoyuzhou podcast episode.
+# Usage: bash transcribe_xiaoyuzhou.sh [--polish] <episode-url> [output-file]
+# Requires GROQ_API_KEY or a configured Groq key.
 #
-# --polish: 转录后调用 Groq Llama 3.3 70B 给文稿补中文标点+合理分段
-#           （Whisper 对中文标点支持较弱，开启后阅读体验显著更好）
+# --polish uses Groq Llama 3.3 70B to add Mandarin punctuation and paragraphs.
+# Keep the Whisper prompt in the source language to preserve transcript quality.
 
 set -e
 
@@ -14,16 +14,16 @@ while [ $# -gt 0 ]; do
         --polish) POLISH=1; shift ;;
         --) shift; break ;;
         -h|--help)
-            echo "用法: bash transcribe.sh [--polish] <小宇宙链接> [输出文件路径]"
+            echo "Usage: bash transcribe_xiaoyuzhou.sh [--polish] <episode-url> [output-file]"
             exit 0 ;;
         --*)
-            echo "未知选项: $1" >&2
+            echo "Unknown option: $1" >&2
             exit 1 ;;
         *) break ;;
     esac
 done
 
-URL="${1:?用法: bash transcribe.sh [--polish] <小宇宙链接> [输出文件路径]}"
+URL="${1:?Usage: bash transcribe_xiaoyuzhou.sh [--polish] <episode-url> [output-file]}"
 OUTPUT="${2:-}"
 
 PYTHON_CMD=()
@@ -43,7 +43,7 @@ ensure_python() {
     elif command -v py >/dev/null 2>&1 && python_runs py -3; then
         PYTHON_CMD=(py -3)
     else
-        echo "❌ 未找到可用的 Python（尝试过 python3、python、py -3）" >&2
+        echo "❌ Python was unavailable. Tried python3, python and py -3." >&2
         return 1
     fi
 }
@@ -66,7 +66,7 @@ allowed_host = (
 raise SystemExit(0 if parsed.scheme.lower() in {"http", "https"} and allowed_host else 1)
 PY
 then
-    echo "❌ 仅支持 xiaoyuzhoufm.com 及其子域的 http/https 链接" >&2
+    echo "❌ Use an HTTP or HTTPS link on xiaoyuzhoufm.com or one of its subdomains." >&2
     exit 1
 fi
 
@@ -84,9 +84,9 @@ if [ -z "$GROQ_API_KEY" ]; then
             2>/dev/null || true)
     fi
 fi
-GROQ_API_KEY="${GROQ_API_KEY:?请设置 GROQ_API_KEY 环境变量或运行 agent-reach configure groq-key}"
+GROQ_API_KEY="${GROQ_API_KEY:?Set GROQ_API_KEY or run agent-reach configure groq-key}"
 
-# Groq API 限制: 25MB per file
+# Groq accepts up to 25 MB per file.
 MAX_CHUNK_SIZE_MB=20
 AUDIO_BITRATE="64k"
 CURL_CONNECT_TIMEOUT=15
@@ -104,7 +104,7 @@ if command -v cygpath >/dev/null 2>&1; then
 fi
 mkdir -p -- "$TEMP_ROOT" || exit 1
 if ! WORK_DIR=$(mktemp -d "${TEMP_ROOT%/}/agent-reach-xiaoyuzhou.XXXXXX"); then
-    echo "❌ 无法创建临时目录" >&2
+    echo "❌ Could not create a temporary directory." >&2
     exit 1
 fi
 
@@ -113,11 +113,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "📻 小宇宙播客转文字"
+echo "📻 Xiaoyuzhou podcast transcription"
 echo "===================="
 
-# Step 1: 提取音频 URL 和标题
-echo "🔍 正在解析页面..."
+# Step 1: Extract the audio URL and title
+echo "🔍 Reading the episode page..."
 PAGE=$(curl --fail --show-error --location --silent \
     --connect-timeout "$CURL_CONNECT_TIMEOUT" \
     --max-time "$PAGE_TIMEOUT" \
@@ -127,15 +127,15 @@ AUDIO_URL=$(echo "$PAGE" | perl -ne 'while (/(https:\/\/media\.xyzcdn\.net\/[^"]
 TITLE=$(echo "$PAGE" | perl -ne 'if (/"title":"([^"]*)"/) { print "$1\n"; last }' | head -1)
 
 if [ -z "$AUDIO_URL" ]; then
-    echo "❌ 无法从页面提取音频链接"
+    echo "❌ Could not find an audio link on the page."
     exit 1
 fi
 
-echo "📝 标题: $TITLE"
-echo "🔗 音频: $AUDIO_URL"
+echo "📝 Title: $TITLE"
+echo "🔗 Audio: $AUDIO_URL"
 
-# Step 2: 下载音频
-echo "⬇️  正在下载音频..."
+# Step 2: Download audio
+echo "⬇️  Downloading audio..."
 EXT="${AUDIO_URL##*.}"
 curl --fail --show-error --location --silent \
     --connect-timeout "$CURL_CONNECT_TIMEOUT" \
@@ -144,13 +144,13 @@ curl --fail --show-error --location --silent \
     -o "$WORK_DIR/original.$EXT" \
     "$AUDIO_URL"
 FILE_SIZE=$(ls -lh "$WORK_DIR/original.$EXT" | awk '{print $5}')
-echo "📦 文件大小: $FILE_SIZE"
+echo "📦 File size: $FILE_SIZE"
 
-# Step 3: 获取时长（用 ffmpeg 自己读：Agent Reach 自带的 ffmpeg 没有 ffprobe）
+# Step 3: Get the duration from ffmpeg because the bundled copy lacks ffprobe.
 DURATION_RAW=$(ffmpeg -hide_banner -i "$WORK_DIR/original.$EXT" 2>&1 \
     | awk '/Duration: [0-9]+:[0-9]+:[0-9.]+/ { split($2, t, ":"); sub(",", "", t[3]); printf "%.3f", t[1] * 3600 + t[2] * 60 + t[3]; exit }')
 if [ -z "$DURATION_RAW" ]; then
-    echo "❌ ffmpeg 无法读取音频时长" >&2
+    echo "❌ ffmpeg could not determine the audio duration." >&2
     exit 1
 fi
 if DURATION=$(DURATION_RAW="$DURATION_RAW" MAX_DURATION_SECONDS="$MAX_DURATION_SECONDS" \
@@ -174,50 +174,50 @@ print(int(value))
 else
     duration_status=$?
     if [ "$duration_status" -eq 3 ]; then
-        echo "❌ 音频时长超过 3 小时限制" >&2
+        echo "❌ Audio exceeds the three-hour limit." >&2
     else
-        echo "❌ ffmpeg 返回无效音频时长: ${DURATION_RAW:-<empty>}" >&2
+        echo "❌ ffmpeg returned an invalid duration: ${DURATION_RAW:-<empty>}" >&2
     fi
     exit 1
 fi
 DURATION_MIN=$((DURATION / 60))
 DURATION_SEC=$((DURATION % 60))
-echo "⏱️  时长: ${DURATION_MIN}分${DURATION_SEC}秒"
+echo "⏱️  Duration: ${DURATION_MIN}m ${DURATION_SEC}s"
 
-# Step 4: 转为低码率单声道 MP3
-echo "🔄 正在转码..."
+# Step 4: Convert to a low-bitrate mono MP3
+echo "🔄 Converting audio..."
 ffmpeg -y -i "$WORK_DIR/original.$EXT" -t "$MAX_DURATION_SECONDS" -b:a "$AUDIO_BITRATE" -ac 1 "$WORK_DIR/mono.mp3" 2>/dev/null
 MONO_SIZE=$(stat -c%s "$WORK_DIR/mono.mp3" 2>/dev/null || stat -f%z "$WORK_DIR/mono.mp3")
 MONO_SIZE_MB=$(awk -v bytes="$MONO_SIZE" 'BEGIN { printf "%.1f", bytes / 1024 / 1024 }')
-echo "📦 转码后: ${MONO_SIZE_MB}MB"
+echo "📦 Converted size: ${MONO_SIZE_MB}MB"
 
-# Step 5: 按大小切片
+# Step 5: Split the audio by size
 MAX_BYTES=$((MAX_CHUNK_SIZE_MB * 1024 * 1024))
 
 if [ "$MONO_SIZE" -le "$MAX_BYTES" ]; then
-    # 不需要切片
+    # A single file fits the limit.
     cp "$WORK_DIR/mono.mp3" "$WORK_DIR/chunk_0.mp3"
     NUM_CHUNKS=1
-    echo "📎 无需切片"
+    echo "📎 No splitting needed"
 else
-    # 计算需要几个 chunk
+    # Calculate the number of segments.
     NUM_CHUNKS=$(( (MONO_SIZE / MAX_BYTES) + 1 ))
-    CHUNK_DURATION=$(( DURATION / NUM_CHUNKS + 10 ))  # 加 10 秒缓冲
-    echo "✂️  切分为 $NUM_CHUNKS 段 (每段约 $((CHUNK_DURATION / 60)) 分钟)..."
+    CHUNK_DURATION=$(( DURATION / NUM_CHUNKS + 10 ))  # Allow a 10-second buffer.
+    echo "✂️  Splitting into $NUM_CHUNKS segments of about $((CHUNK_DURATION / 60)) minutes each..."
     
     for i in $(seq 0 $((NUM_CHUNKS - 1))); do
         START=$((i * CHUNK_DURATION))
         ffmpeg -y -i "$WORK_DIR/mono.mp3" -ss "$START" -t "$CHUNK_DURATION" -c copy "$WORK_DIR/chunk_${i}.mp3" 2>/dev/null
         CHUNK_SIZE=$(ls -lh "$WORK_DIR/chunk_${i}.mp3" | awk '{print $5}')
-        echo "   段 $((i+1))/$NUM_CHUNKS: $CHUNK_SIZE"
+        echo "   Segment $((i+1))/$NUM_CHUNKS: $CHUNK_SIZE"
     done
 fi
 
-# Step 6: 调用 Groq Whisper API 转录
-echo "🎙️  正在转录 (Groq Whisper large-v3)..."
+# Step 6: Transcribe with Groq Whisper
+echo "🎙️  Transcribing (Groq Whisper large-v3)..."
 
 for i in $(seq 0 $((NUM_CHUNKS - 1))); do
-    echo -n "   段 $((i+1))/$NUM_CHUNKS... "
+    echo -n "   Segment $((i+1))/$NUM_CHUNKS... "
     
     RESPONSE=$(curl --silent --show-error \
         --connect-timeout "$CURL_CONNECT_TIMEOUT" \
@@ -236,19 +236,19 @@ for i in $(seq 0 $((NUM_CHUNKS - 1))); do
     BODY=$(echo "$RESPONSE" | sed '$d')
     
     if [ "$HTTP_CODE" != "200" ]; then
-        echo "❌ API 错误 (HTTP $HTTP_CODE)"
+        echo "❌ API error (HTTP $HTTP_CODE)"
         echo "$BODY"
         
-        # 如果是速率限制，等待后重试
+        # Wait and retry once on a rate limit.
         if [ "$HTTP_CODE" = "429" ]; then
-            # 从错误信息中提取等待时间，默认 120 秒
+            # Use the suggested wait or two minutes, plus a buffer.
             WAIT_SEC=$(echo "$BODY" | perl -ne 'if (/in (\d+)m/) { print "$1\n"; exit }')
             WAIT_SEC=${WAIT_SEC:-2}
             WAIT_SEC=$((WAIT_SEC * 60 + 30))
             if [ "$WAIT_SEC" -gt 900 ]; then
                 WAIT_SEC=900
             fi
-            echo "   ⏳ 速率限制，等待 ${WAIT_SEC} 秒后重试..."
+            echo "   ⏳ Rate limited. Retrying in ${WAIT_SEC} seconds..."
             sleep "$WAIT_SEC"
             RESPONSE=$(curl --silent --show-error \
                 --connect-timeout "$CURL_CONNECT_TIMEOUT" \
@@ -266,13 +266,13 @@ for i in $(seq 0 $((NUM_CHUNKS - 1))); do
             BODY=$(echo "$RESPONSE" | sed '$d')
             
             if [ "$HTTP_CODE" != "200" ]; then
-                echo "   ❌ 重试失败"
+                echo "   ❌ Retry failed"
                 exit 1
             fi
         else
             case "$HTTP_CODE" in
                 5??)
-                    echo "   可尝试兜底：agent-reach transcribe \"$AUDIO_URL\""
+                    echo "   The transcription service is unavailable. Try again later."
                     ;;
             esac
             exit 1
@@ -281,15 +281,15 @@ for i in $(seq 0 $((NUM_CHUNKS - 1))); do
     
     echo "$BODY" > "$WORK_DIR/transcript_${i}.txt"
     CHARS=$(wc -m < "$WORK_DIR/transcript_${i}.txt")
-    echo "✅ ($CHARS 字)"
+    echo "✅ ($CHARS characters)"
 done
 
-# Step 6.5 (可选): 用 Llama 3.3 70B 给文稿补标点+分段
+# Optional step 6.5 adds punctuation and paragraph breaks with Llama.
 if [ "$POLISH" = "1" ]; then
     ensure_python || exit 1
-    echo "✨ 正在润色（Llama 3.3 70B 加标点+分段）..."
+    echo "✨ Adding punctuation and paragraph breaks with Llama 3.3 70B..."
     for i in $(seq 0 $((NUM_CHUNKS - 1))); do
-        echo -n "   段 $((i+1))/$NUM_CHUNKS... "
+        echo -n "   Segment $((i+1))/$NUM_CHUNKS... "
         IN_FILE="$WORK_DIR/transcript_${i}.txt" \
         OUT_FILE="$WORK_DIR/polished_${i}.txt" \
         GROQ_API_KEY="$GROQ_API_KEY" \
@@ -303,15 +303,9 @@ OUT = os.environ["OUT_FILE"]
 MODEL = "llama-3.3-70b-versatile"
 MAX_DEPTH = 3
 PROMPT_TMPL = (
-    "以下是一段中文普通话播客的语音转写片段，由于 Whisper 对中文标点支持较弱，"
-    "整段几乎没有标点。请你**只做一件事**：在合适位置补充中文标点（，。！？：；），"
-    "可以适度分段。\n\n"
-    "**严格要求**：\n"
-    "- 不得修改、删除、增加任何汉字或英文/数字\n"
-    "- 不得改写、润色、总结\n"
-    "- 不得添加任何解释、前言、后记\n"
-    "- 直接输出加好标点+合理分段后的全文\n\n"
-    "原文：\n{}"
+    "Add Chinese punctuation and paragraph breaks to the Mandarin transcript below. "
+    "Keep every Chinese character, English word and number unchanged and in order. "
+    "Do not translate, rewrite or summarize. Return only the complete punctuated transcript.\n\n{}"
 )
 
 def call_groq(text):
@@ -351,24 +345,24 @@ def polish(text, depth=0):
         return text
     if fr != "length" or depth >= MAX_DEPTH:
         return out
-    # 输出被截断：从中点切两半递归处理
+    # If truncated, process each half recursively.
     mid = len(text) // 2
     return polish(text[:mid], depth + 1) + polish(text[mid:], depth + 1)
 
 content = open(IN, encoding="utf-8").read().strip()
 result = polish(content)
 open(OUT, "w", encoding="utf-8").write(result + "\n")
-print(f"✅ ({len(result)} 字)")
+print(f"✅ ({len(result)} characters)")
 PY
     done
 fi
 
-# Step 7: 合并输出
-echo "📄 正在合并文字稿..."
+# Step 7: Combine the segments
+echo "📄 Combining transcript segments..."
 
 if [ -z "$OUTPUT" ]; then
     if ! OUTPUT=$(mktemp "${TEMP_ROOT%/}/agent-reach-transcript.XXXXXX"); then
-        echo "❌ 无法安全创建输出文件" >&2
+        echo "❌ Could not create the output file safely." >&2
         exit 1
     fi
 fi
@@ -376,11 +370,11 @@ fi
 {
     echo "# $TITLE"
     echo ""
-    echo "来源: $URL"
-    echo "时长: ${DURATION_MIN}分${DURATION_SEC}秒"
-    echo "转录时间: $(date '+%Y-%m-%d %H:%M')"
+    echo "Source: $URL"
+    echo "Duration: ${DURATION_MIN}m ${DURATION_SEC}s"
+    echo "Transcribed: $(date '+%Y-%m-%d %H:%M')"
     if [ "$POLISH" = "1" ]; then
-        echo "润色: Groq Llama 3.3 70B"
+        echo "Punctuation and paragraphs: Groq Llama 3.3 70B"
     fi
     echo ""
     echo "---"
@@ -398,7 +392,7 @@ fi
 
 TOTAL_CHARS=$(wc -m < "$OUTPUT")
 echo ""
-echo "✅ 完成！"
-echo "📄 输出: $OUTPUT"
-echo "📊 总字数: $TOTAL_CHARS"
+echo "✅ Done!"
+echo "📄 Output: $OUTPUT"
+echo "📊 Total characters: $TOTAL_CHARS"
 echo "===================="

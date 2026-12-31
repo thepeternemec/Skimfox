@@ -104,7 +104,7 @@ def cooldown(channel: str) -> Optional[dict]:
 
 def backend_pause(channel: Channel, action: str, backend: str) -> Optional[dict]:
     saved = state.load().get("backend_health", {}).get(channel.name, {}).get(action, {}).get(backend, {})
-    if saved.get("fingerprint") != _fingerprint(channel):
+    if not saved or saved.get("fingerprint") != _fingerprint(channel):
         return None
     ttl = BACKEND_PAUSE_SECONDS.get(saved.get("code"), 0)
     remaining = ttl - state.age_seconds(saved.get("at"))
@@ -115,6 +115,12 @@ def backend_pause(channel: Channel, action: str, backend: str) -> Optional[dict]
 
 
 def _remember(channel: Channel, action: str, backend: str, error: Optional[ReachError]) -> None:
+    # A successful query only needs to clear a previous failure. In particular,
+    # running a local channel before setup must not create an installation ledger.
+    if error is None:
+        health = state.load().get("backend_health", {}).get(channel.name, {}).get(action, {})
+        if backend not in health:
+            return
     signature, stamp = _fingerprint(channel), state.now()
 
     def change(saved):

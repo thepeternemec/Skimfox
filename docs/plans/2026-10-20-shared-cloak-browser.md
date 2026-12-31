@@ -1,5 +1,7 @@
 # Shared dedicated browser implementation and acceptance
 
+> Historical Agent Reach design notes. For current Coco behavior, see the [installation guide](../install.md) and [session reference](../../agent_reach/skill/references/sessions.md).
+
 **Goal:** Ship the user-confirmed 1.6.0 scope with one Reach-owned browser, upstream extraction, and predictable setup/login/removal.
 
 **Architecture:** Keep the existing browser watcher and 600-second idle timeout. Prefer CloakBrowser's public persistent-context launcher in its private Python environment; use system Chrome when the Cloak installation/download fails. All browser channels share `~/.agent-reach/browser/profile`. OpenCLI's own extension and adapters handle website extraction; BOSS uses its upstream CLI against this same browser.

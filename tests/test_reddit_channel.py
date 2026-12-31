@@ -57,10 +57,11 @@ def test_bare_403_is_not_classified_as_login():
 def test_read_url_defaults_to_public_web_and_preserves_explicit_browser(monkeypatch, capsys, backend, expected):
     import json
 
+    from agent_reach import api
     from agent_reach.runtime import cli
     def run(ch, action, params, **kwargs):
         return {"ok": True, "channel": ch.name, "items": [], "error": None}
-    monkeypatch.setattr(cli, "run_action", run)
+    monkeypatch.setattr(api, "run_action", run)
     argv = ["read", "https://www.reddit.com/r/DeepSeek/comments/test/"]
     if backend:
         argv += ["--backend", backend]

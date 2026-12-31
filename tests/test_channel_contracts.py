@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """Contract tests for channel adapters."""
 
+import inspect
+
 from agent_reach.channels import get_all_channels
+from agent_reach.runtime.dispatch import validate_action
 
 
 def test_channel_registry_contract():
@@ -16,14 +19,28 @@ def test_channel_registry_contract():
         assert isinstance(ch.description, str) and ch.description
         assert ch.level in {"default", "optional", "experimental"}
         assert ch.actions, f"{ch.name} exposes no actions"
+        assert len({a.name for a in ch.actions}) == len(ch.actions), f"Duplicate actions in {ch.name}"
         for action in ch.actions:
+            context = f"{ch.name}.{action.name}"
+            params = {p.name: p.default for p in action.params}
+            assert len(params) == len(action.params), f"Duplicate parameter in {context}"
+            assert params.keys().isdisjoint({"channel", "action", "backend", "timeout"}), context
+            if action.name == "read":
+                assert [p.name for p in action.params if p.required] == ["target"], context
+            labels = [label for label, _ in action.backends]
+            assert labels and len(set(labels)) == len(labels), f"Missing or duplicate backend in {context}"
             for _label, method in action.backends:
-                assert callable(getattr(ch, method, None)), f"{ch.name}.{method}"
+                fn = getattr(ch, method, None)
+                assert callable(fn), f"{ch.name}.{method}"
+                # Verify the exact keyword call the dispatcher will make without running any backend.
+                inspect.signature(fn).bind(timeout=1, **params)
+            if action.live_test is not None:
+                validate_action(ch, action.name, action.live_test)
 
 
 def test_channel_can_handle_contract():
     url_samples = {
-        "github": "https://github.com/panniantong/agent-reach",
+        "github": "https://github.com/thepeternemec/Coco",
         "twitter": "https://x.com/user/status/1",
         "youtube": "https://youtube.com/watch?v=abc",
         "reddit": "https://reddit.com/r/python",
@@ -34,8 +51,11 @@ def test_channel_can_handle_contract():
         "linkedin": "https://www.linkedin.com/in/test",
         "xueqiu": "https://xueqiu.com/S/SH600519",
         "web": "https://example.com",
+        "boss": "https://www.zhipin.com/job_detail/123.html",
+        "xiaoyuzhou": "https://www.xiaoyuzhoufm.com/episode/123",
     }
     for ch in get_all_channels():
-        sample = url_samples.get(ch.name, "https://example.com")
-        result = ch.can_handle(sample)
-        assert isinstance(result, bool)
+        if ch.name in url_samples:
+            assert ch.can_handle(url_samples[ch.name]) is True, ch.name
+        if ch.name != "web":
+            assert ch.can_handle("https://example.invalid/") is False, ch.name

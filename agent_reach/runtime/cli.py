@@ -4,9 +4,9 @@ Agent commands:      <channel> <action>, read <url>, channels
 Management commands: setup, add, remove, login, logout, browser, skill, doctor,
                      check, update, uninstall, configure, version
 
-Everything prints one JSON object to stdout so agents never parse prose; logs
+By default each command prints one JSON object to stdout so agents never parse prose; logs
 go to stderr. Exit code 0 = ok, 1 = error. Exceptions for humans: `help`, and
-`--text` on setup / doctor / check. `login` shows the upstream's interactive
+`--text` on channels / setup / doctor / check. `login` shows the upstream's interactive
 output (QR codes, prompts) on stderr so stdout still carries only the JSON.
 
 When a newer release is known (cached by an explicit update --check), every JSON object carries meta.update = {current, latest, notes}.
@@ -21,12 +21,13 @@ import subprocess
 import sys
 from typing import Dict, List, Optional, Sequence, cast
 
-from agent_reach.channels import get_all_channels
+from agent_reach import api
+from agent_reach.channels import get_all_channels, get_channel
 from agent_reach.channels.base import Action, Channel
 from agent_reach.utils.process import utf8_subprocess_env
 
 from . import browser
-from .dispatch import DEFAULT_TIMEOUT, find_action, run_action
+from .dispatch import DEFAULT_TIMEOUT, find_action
 from .result import (
     BAD_INPUT,
     DEFAULT_HINTS,
@@ -45,38 +46,39 @@ _MANAGEMENT = (
 #: Budget for rebuilding a session after a native login exited 0 with no credential.
 _RECOVER_TIMEOUT = 30.0
 
-HELP = """agent-reach — internet access for AI agents (all output is JSON)
+HELP = """Coco | Agent Reach
 
-For agents:
-  agent-reach channels                    list channels, actions, params
-  agent-reach <channel> <action> [args]   e.g. agent-reach bilibili search python
-  agent-reach read <url>                  read a link with the matching channel
-  Search/read try declared public web routes first; --backend selects a site tool
-  --backend public-web                  public access only; no browser fallback
+Discover
+  agent-reach channels [NAME] [--text]    List platforms or inspect one platform
+  agent-reach <channel> <action> --help   Show arguments, defaults and backends
+  agent-reach version                     Show the version and installation method
 
-For the user:
-  agent-reach setup [--text]              install defaults and skill; --text displays the capability tables
-  agent-reach add <channel>               install channel dependencies and prepare its browser
-  agent-reach remove <channel>            remove a channel (defaults too) and what only it used
-  agent-reach login|logout <channel>      log in (the user does it) / forget the login
-  agent-reach browser setup|status|stop   headless shared browser; login opens a window
-  agent-reach browser profiles|use ID    choose an existing local login source
-  agent-reach skill [link|unlink <dir>]   where the agent skill is; link it for another AI, or unlink one for good
-  agent-reach doctor [--text]             status of every channel and installed tool versions (no network)
-  agent-reach check [channel] [--text]    live-test channels; --search tests search/jobs only
-  agent-reach update [--check]            upgrade Agent Reach, every added channel's tools and the skill
-  agent-reach configure <key> [value]     groq-key | openai-key | proxy | github-token | browser-port
-  agent-reach uninstall [--dry-run]       remove everything Agent Reach installed
+Query
+  agent-reach github search "sqlite" --limit 3
+  agent-reach read https://github.com/thepeternemec/Coco
+  agent-reach <channel> <action> [args] [--backend NAME] [--timeout SECONDS]
+
+  Commands return JSON unless you request help or text. For supported actions,
+  --backend public-web limits the request to public results.
+
+Manage
+  agent-reach doctor [--text]             Inspect local status offline
+  agent-reach check [channel] [--text]    Test live access. Use --search for search only
+  agent-reach setup [--text]              Install default tools and link the agent skill
+  agent-reach add|remove <channel>        Manage a channel and its private tools
+  agent-reach login|logout <channel>      Sign in yourself or clear the saved session
+  agent-reach browser setup|status|stop   Manage the dedicated browser
+  agent-reach browser profiles|use ID     Inspect or choose a connected browser
+  agent-reach skill [link|unlink <dir>]   Inspect or manage agent instructions
+  agent-reach configure <key>             Set groq-key, openai-key, proxy, github-token or browser-port
+  agent-reach update [--check]            Upgrade or check for a Coco release
+  agent-reach uninstall [--dry-run]       Remove managed files or preview removal
 """
 
 
 def unified_channels() -> List[Channel]:
-    """Channels exposed on the command line."""
+    """Compatibility entry point used by release tools."""
     return get_all_channels()
-
-
-def _channel(name: str) -> Optional[Channel]:
-    return next((ch for ch in unified_channels() if ch.name == name), None)
 
 
 def _mgmt(action: str, fn, *args, **kwargs) -> int:
@@ -123,15 +125,29 @@ def _emit(payload: dict) -> int:
     return 0 if payload.get("ok") else 1
 
 
-def _usage(channel: Channel, action: Action) -> str:
-    parts = ["agent-reach", channel.name, action.name]
-    for p in action.params:
-        parts.append(f"<{p.name}>" if p.required else f"[--{p.name} {p.name.upper()}]")
-    return " ".join(parts)
-
-
 def _bad_input(channel: Optional[str], action: Optional[str], message: str) -> int:
     return _emit(envelope(channel=channel, action=action, error=ReachError(BAD_INPUT, message)))
+
+
+def _backend_choices(action: Action) -> list[str]:
+    return [label for label, _ in action.backends] + (["public-web"] if action.public_web else [])
+
+
+def _channel_help(channel: Channel, action: Optional[Action] = None) -> int:
+    lines = [f"{channel.name} ({channel.level})  {channel.description}"]
+    for entry in (action,) if action else channel.actions:
+        lines.extend(["", api.action_usage(channel, entry), f"  {entry.help}"])
+        if action:
+            for param in entry.params:
+                flag = f"<{param.name}>" if param.required else f"--{param.name}"
+                default = f", default {param.default}" if param.default is not None else ""
+                lines.append(f"  {flag:<16} {param.help} ({param.type.__name__}{default})")
+            lines.append(f"  --backend        {', '.join(_backend_choices(entry))}")
+            lines.append(f"  --timeout        seconds (default {entry.timeout or DEFAULT_TIMEOUT:g})")
+    if not action:
+        lines += ["", "Append --help to an action to see its arguments and backends."]
+    print("\n".join(lines))
+    return 0
 
 
 def _parse_action_args(action: Action, args: Sequence[str]) -> Dict[str, object]:
@@ -142,9 +158,8 @@ def _parse_action_args(action: Action, args: Sequence[str]) -> Dict[str, object]
             parser.add_argument(p.name, nargs="+" if p.type is str else None)
         else:
             parser.add_argument(f"--{p.name}", dest=p.name, default=None)
-    parser.add_argument("--backend", choices=[b[0] for b in action.backends] +
-                        (["public-web"] if action.public_web else []), default=None)
-    parser.add_argument("--timeout", type=float, default=action.timeout or DEFAULT_TIMEOUT)
+    parser.add_argument("--backend", choices=_backend_choices(action))
+    parser.add_argument("--timeout", type=float)
     ns = vars(parser.parse_args(list(args)))
     for p in action.params:
         if p.required and p.type is str and isinstance(ns.get(p.name), list):
@@ -153,73 +168,61 @@ def _parse_action_args(action: Action, args: Sequence[str]) -> Dict[str, object]
 
 
 def _cmd_action(channel: Channel, args: Sequence[str]) -> int:
+    if len(args) == 1 and args[0] in ("-h", "--help"):
+        return _channel_help(channel)
     if not args or args[0].startswith("-"):
         valid = ", ".join(a.name for a in channel.actions)
         return _bad_input(channel.name, None, f"missing action for {channel.name}; valid: {valid}")
     action = find_action(channel, args[0])
     if action is None:
-        # Let run_action produce the standard unknown-action envelope.
-        return _emit(run_action(channel, args[0], {}))
+        return _emit(api.run(channel, args[0]))
+    options = args[1:args.index("--")] if "--" in args else args[1:]
+    if "-h" in options or "--help" in options:
+        return _channel_help(channel, action)
     try:
         ns = _parse_action_args(action, args[1:])
     except _ArgError as exc:
-        return _bad_input(channel.name, action.name, f"{exc}; usage: {_usage(channel, action)}")
-    timeout = cast(float, ns.pop("timeout"))
+        return _bad_input(channel.name, action.name, f"{exc}; usage: {api.action_usage(channel, action)}")
+    timeout = cast(Optional[float], ns.pop("timeout"))
     backend = cast(Optional[str], ns.pop("backend"))
-    return _emit(run_action(channel, action.name, ns, timeout=timeout, only_backend=backend))
+    return _emit(api.run(channel, action.name, timeout=timeout, backend=backend, **ns))
 
 
 def _cmd_read(args: Sequence[str]) -> int:
     parser = _Parser(prog="read", add_help=False)
     parser.add_argument("url")
     parser.add_argument("--backend", default=None)
-    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
+    parser.add_argument("--timeout", type=float)
     try:
         ns = parser.parse_args(list(args))
     except _ArgError as exc:
         return _bad_input(None, "read", f"{exc}; usage: agent-reach read <url>")
-    readers = [ch for ch in unified_channels() if find_action(ch, "read")]
-    specific = [ch for ch in readers if ch.name != "web"]
-    target = next((ch for ch in specific if ch.can_handle(ns.url)), None)
-    if target is not None and target.name == "reddit" and ns.backend in ("jina", "exa"):
-        target = next((ch for ch in readers if ch.name == "web"), None) or target
-    target = target or next((ch for ch in readers if ch.name == "web"), None)
-    if target is None:
-        return _bad_input(None, "read", "no channel can read this URL")
-    return _emit(run_action(target, "read", {"target": ns.url}, timeout=ns.timeout, only_backend=ns.backend))
+    return _emit(api.read(ns.url, backend=ns.backend, timeout=ns.timeout))
 
 
-def _cmd_channels(_args: Sequence[str]) -> int:
-    channels = []
-    for ch in unified_channels():
-        channels.append(
-            {
-                "name": ch.name,
-                "description": ch.description,
-                "level": ch.level,
-                "login": _login_info(ch),
-                "actions": [
-                    {
-                        "name": a.name,
-                        "help": a.help,
-                        "usage": _usage(ch, a),
-                        "params": [
-                            {
-                                "name": p.name,
-                                "help": p.help,
-                                "required": p.required,
-                                "type": p.type.__name__,
-                                "default": p.default,
-                            }
-                            for p in a.params
-                        ],
-                        "backends": [label for label, _ in a.backends],
-                        "public_web": list(a.public_web),
-                    }
-                    for a in ch.actions
-                ],
-            }
-        )
+def _cmd_channels(args: Sequence[str]) -> int:
+    parser = _Parser(prog="channels", add_help=False, allow_abbrev=False)
+    parser.add_argument("name", nargs="?")
+    parser.add_argument("--text", action="store_true")
+    try:
+        ns = parser.parse_args(list(args))
+    except _ArgError as exc:
+        return _bad_input(None, "channels", str(exc))
+    if ns.name is not None:
+        channel = get_channel(ns.name)
+        if channel is None:
+            return _bad_input(None, "channels", f"Unknown channel '{ns.name}'. Run agent-reach channels --text.")
+        if ns.text:
+            return _channel_help(channel)
+        channels = [api.describe_channel(channel)]
+    elif ns.text:
+        print(f"{'CHANNEL':<15} {'LEVEL':<14} ACTIONS")
+        for ch in get_all_channels():
+            print(f"{ch.name:<15} {ch.level:<14} {', '.join(a.name for a in ch.actions)}")
+        print("\nRun agent-reach channels <channel> --text for usage.")
+        return 0
+    else:
+        channels = api.list_channels()
     return _emit(
         {
             "schema_version": SCHEMA_VERSION,
@@ -328,12 +331,12 @@ def _cmd_management(head: str, args: Sequence[str]) -> int:
             try:
                 result = manage.setup()
             except ReachError as err:
-                sys.stdout.write(f"安装未完成：{err.code} {err.message}\n{err.hint or ''}\n")
+                sys.stdout.write(f"Setup incomplete. {err.code} {err.message}\n{err.hint or ''}\n")
                 return 1
             sys.stdout.write(result['installation_report']['markdown'])
             report = result['installation_report']
             if report.get('path'):
-                sys.stdout.write(f"\n完整报告已保存：{report['path']}\n")
+                sys.stdout.write(f"\nReport saved to {report['path']}\n")
             if report.get('write_error'):
                 sys.stdout.write(f"\n{report['write_error']}\n")
             return 0 if all(row['ok'] for row in result['default_channels']) else 1
@@ -386,14 +389,6 @@ def _apply_saved_proxy() -> None:
         os.environ["HTTPS_PROXY"] = os.environ["HTTP_PROXY"] = str(proxy)
 
 
-def _login_info(ch: Channel):
-    if ch.login_url:
-        return {"via": "browser", "logged_in": None, "command": f"agent-reach login {ch.name}"}
-    if ch.session:
-        return {"via": "session", "logged_in": has_login_state(ch.session), "command": f"agent-reach login {ch.name}"}
-    return None
-
-
 def _login_channel(cmd: str, args: Sequence[str]):
     parser = _Parser(prog=cmd, add_help=False)
     parser.add_argument("channel")
@@ -401,7 +396,7 @@ def _login_channel(cmd: str, args: Sequence[str]):
         parser.add_argument("--import-existing", action="store_true")
         parser.add_argument("--sync", action="store_true")
     ns = parser.parse_args(list(args))
-    ch = _channel(ns.channel)
+    ch = get_channel(ns.channel)
     if ch is None:
         raise _ArgError(f"unknown channel: {ns.channel}")
     if cmd == "logout" and not (ch.session or ch.logout_keys or ch.login_url):
@@ -576,7 +571,7 @@ def main(argv: Sequence[str]) -> int:
         return _cmd_skill(rest)
     if head in _MANAGEMENT:
         return _cmd_management(head, rest)
-    channel = _channel(head)
+    channel = get_channel(head)
     if channel is None:
         return _bad_input(None, head, f"unknown command or channel: {head}; run `agent-reach help`")
     return _cmd_action(channel, rest)
