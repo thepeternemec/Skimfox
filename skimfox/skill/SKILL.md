@@ -34,7 +34,7 @@ Use `skimfox` for read-only access to 15 sources. Each query returns one JSON ob
 skimfox channels                      # actions and params per channel
 skimfox channels github --text        # concise usage for one channel
 skimfox github search --help          # arguments, backends and defaults
-skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 3
+skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
 skimfox <channel> <action> [args]     # run a channel action
 skimfox read <url>                    # picks the channel from the URL
 ```

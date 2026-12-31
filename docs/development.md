@@ -45,7 +45,7 @@ The [European data channel](../skimfox/channels/eu.py) is a small example of a p
 ```python
 from skimfox.api import run
 
-matches = run("eu", "search", query="pistes cyclables Paris", country="fr", lang="fr", limit=3)
+matches = run("eu", "search", query="pistes cyclables Paris", country="fr", lang="fr", limit=2)
 for item in matches["items"]:
     source = item["raw"]
     print(item["title"], source["title_language"], item["url"])

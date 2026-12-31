@@ -54,7 +54,7 @@ Discover
   skimfox version                   Show the version and installation method
 
 Query
-  skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 3
+  skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
   skimfox github search "sqlite" --limit 3
   skimfox read https://github.com/thepeternemec/Skimfox
   skimfox <channel> <action> [args] [--backend NAME] [--timeout SECONDS]

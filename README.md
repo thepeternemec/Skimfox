@@ -15,7 +15,7 @@
 Skimfox gives AI agents a CLI and Python API for **15 sources**. Search GitHub, read Reddit discussions, fetch YouTube captions or explore European open data. Every request returns the same JSON structure, including source links and a record of which backends responded.
 
 ```bash
-skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 3
+skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 2
 ```
 
 Try it with the [Paris cycle network](https://data.europa.eu/data/datasets/https-opendata-paris-fr-explore-dataset-amenagements-cyclables-?locale=fr). You can search the European data portal without an account, browser or API key.
@@ -77,7 +77,7 @@ If the console script is outside your PATH, use `python -m skimfox` with the sam
 ```python
 from skimfox.api import read, run
 
-result = run("eu", "search", query="aménagements cyclables", country="fr", lang="fr", limit=3)
+result = run("eu", "search", query="pistes cyclables Paris", country="fr", lang="fr", limit=2)
 if result["ok"]:
     for item in result["items"]:
         print(item["title"], item["url"])
