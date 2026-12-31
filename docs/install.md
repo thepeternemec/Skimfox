@@ -1,14 +1,22 @@
 # Install or update Skimfox
 
-Use Python 3.10 or newer in a fresh virtual environment. Check the [PyPI project](https://pypi.org/project/skimfox/) for the release before installing by name. Until the first upload is available, use the [development install](#develop-in-a-virtual-environment).
+Use Python 3.10 or newer in a fresh virtual environment. Install the latest [GitHub release](https://github.com/thepeternemec/Skimfox/releases/latest) in one command.
 
 ```bash
-pip install skimfox
+pip install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip
 skimfox version
 skimfox channels --text
 ```
 
 This installs both the CLI and the Python API. If your shell cannot find the command, use `python -m skimfox channels --text`.
+
+To pin the first release, install the published wheel directly.
+
+```bash
+pip install https://github.com/thepeternemec/Skimfox/releases/download/v1.7.0/skimfox-1.7.0-py3-none-any.whl
+```
+
+The first PyPI upload is pending. Use `pip install skimfox` only after the project is published.
 
 ## Develop in a virtual environment
 
@@ -55,7 +63,7 @@ Use the interactive prompt for credentials, for example `skimfox configure groq-
 
 ## Update
 
-- **PyPI installation.** Run `python -m pip install --upgrade skimfox` in the same environment.
+- **GitHub release.** Run `python -m pip install --upgrade https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip` in the same environment.
 - **Editable checkout.** From the checkout on the branch you follow, run `git pull --ff-only` and `python -m pip install -c constraints.txt -e ".[dev]"` in the activated environment. If you are developing a feature, integrate changes using your normal Git workflow.
 - **uv tool from a checkout.** After updating the checkout, run `uv tool install --force .` to replace that tool. If you previously ran setup, `skimfox update --sync-only` refreshes its tools and skill.
 - **Published Skimfox release.** `skimfox update --check` checks Skimfox on GitHub. If a newer release is available, `skimfox update` can upgrade a uv installation and refresh enabled tools and instructions. If GitHub has no public release, use the checkout workflow above.

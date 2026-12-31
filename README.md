@@ -22,14 +22,14 @@ Try it with the [Paris cycle network](https://data.europa.eu/data/datasets/https
 
 ## Quick start
 
-Use Python 3.10 or newer in a fresh virtual environment. Once [Skimfox on PyPI](https://pypi.org/project/skimfox/) lists the release, install the CLI and Python API together.
+Use Python 3.10 or newer in a fresh virtual environment. This installs the CLI and Python API from the [latest GitHub release](https://github.com/thepeternemec/Skimfox/releases/latest).
 
 ```bash
-pip install skimfox
+pip install https://github.com/thepeternemec/Skimfox/releases/latest/download/skimfox.zip
 skimfox channels --text
 ```
 
-The channel list works offline. For a standalone command, see the [uv installation guide](docs/install.md#install-for-an-agent).
+The channel list works offline. See [installation options](docs/install.md) for PyPI availability, standalone tools and upgrades.
 
 ### Development install
 
