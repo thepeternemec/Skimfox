@@ -28,7 +28,8 @@ def test_run_uses_requested_backend_and_normalizes_arguments(monkeypatch, capsys
 
     def search(path, timeout):
         assert path == "/search/repositories?q=hello+world&per_page=2"
-        assert 0 < timeout <= 5
+        # Subtracting monotonic timestamps can add a rounding error within one clock tick.
+        assert 0 < timeout <= 5 + 1e-9
         return b'{"items": [{"full_name": "demo/hello"}]}'
 
     monkeypatch.setattr(github, "_api_get", search)

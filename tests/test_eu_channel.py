@@ -33,7 +33,8 @@ def portal(monkeypatch, result):
     calls = []
 
     def request(url, *, timeout, **kwargs):
-        assert 0 < timeout <= 30
+        # Subtracting monotonic timestamps can add a rounding error within one clock tick.
+        assert 0 < timeout <= 30 + 1e-9
         calls.append(urlsplit(url))
         return json.dumps({"result": result}).encode()
 
