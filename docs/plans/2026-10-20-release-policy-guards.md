@@ -1,6 +1,6 @@
 # Dedicated browser and release policy implementation plan
 
-> Historical Agent Reach design notes. For current Coco behavior, see the [installation guide](../install.md) and [session reference](../../agent_reach/skill/references/sessions.md).
+> Historical Agent Reach design notes. For current Skimfox behavior, see the [installation guide](../install.md) and [session reference](../../skimfox/skill/references/sessions.md).
 
 **Goal:** Respect all eight user rules and fix the five reviewed defects, without claiming a release or a channel pass from unit tests.
 

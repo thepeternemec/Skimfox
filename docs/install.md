@@ -1,6 +1,6 @@
-# Install or update Coco
+# Install or update Skimfox
 
-Choose the installation that fits your work. Coco uses the same `agent-reach` command, package name and local state as Agent Reach. The similarly named PyPI project is unrelated. Always install from a Coco checkout.
+Install Skimfox from the [GitHub repository](https://github.com/thepeternemec/Skimfox). The CLI and Python package are both named `skimfox`. Choose an editable checkout for development or a uv tool installation for an agent.
 
 ## Develop in a virtual environment
 
@@ -8,57 +8,61 @@ Follow the [quick start](../README.md#quick-start) to install a local editable c
 
 ## Install for an agent
 
-Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the command in its own tool environment. If another `agent-reach` is already installed, inspect `agent-reach version` and the [migration notes](#migrate-an-existing-installation) first. If you already have this checkout, start in its root and skip cloning.
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the command in its own tool environment. If `agent-reach` or `skimfox` is already installed, inspect its version and read the [migration notes](#migrate-an-existing-installation) first. If you already have this checkout, start in its root and skip cloning.
 
 ```bash
-git clone https://github.com/thepeternemec/Coco.git
-cd Coco
+git clone https://github.com/thepeternemec/Skimfox.git
+cd Skimfox
 uv tool install .
-agent-reach version
-agent-reach channels --text
+skimfox version
+skimfox channels --text
 ```
 
 If the command is missing, run `uv tool update-shell` and open a new terminal.
 
 ### Set up integrations
 
-Run setup when you want to install the default channels' tools and register the agent instructions. Setup writes to `~/.agent-reach/`, places the skill in `~/.agents/skills/agent-reach/` and can create links or copies in detected agents' skill folders. It can migrate an older Agent Reach installation. Review the migration notes first if you already use it.
+Run setup when you want to install the default channels' tools and register the agent instructions. Setup writes to `~/.agent-reach/`, places the skill in `~/.agents/skills/skimfox/` and can create links or copies in detected agents' skill folders. It can migrate an older Agent Reach installation. Review the migration notes first if you already use it.
 
 ```bash
-agent-reach setup --text
-agent-reach doctor --text
+skimfox setup --text
+skimfox doctor --text
 ```
 
 For automation, omit `--text` and read the JSON. Inspect `result.default_channels` for individual failures even when the command completed. The generated setup summary is in `result.installation_report.markdown`. A successful installation does not verify live access.
 
-The installed skill defaults to English on every system. Set `AGENT_REACH_LANG=zh` before setup to select the optional Chinese skill template. CLI messages and reference documents remain in English.
+The installed skill defaults to English on every system. Set `SKIMFOX_LANG=zh` before setup to select the optional Chinese skill template. CLI messages and reference documents remain in English.
 
 ## Enable only what you use
 
 ```bash
-agent-reach channels reddit --text
-agent-reach add reddit
-agent-reach check reddit --search --text
+skimfox channels reddit --text
+skimfox add reddit
+skimfox check reddit --search --text
 ```
 
-Adding a browser channel can install dependencies and prepare a dedicated browser. Before the first request, read [how sessions are reused](../agent_reach/skill/references/sessions.md). A connected local browser can supply that site's session. If a necessary action returns `NEED_LOGIN`, the user can run `agent-reach login reddit` and complete sign-in themselves.
+Adding a browser channel can install dependencies and prepare a dedicated browser. Before the first request, read [how sessions are reused](../skimfox/skill/references/sessions.md). A connected local browser can supply that site's session. If a necessary action returns `NEED_LOGIN`, the user can run `skimfox login reddit` and complete sign-in themselves.
 
-Use the interactive prompt for credentials, for example `agent-reach configure groq-key`. Keep values out of chat and shell history.
+Use the interactive prompt for credentials, for example `skimfox configure groq-key`. Keep values out of chat and shell history.
 
 ## Update
 
 - **Editable checkout.** From the checkout on the branch you follow, run `git pull --ff-only` and `python -m pip install -c constraints.txt -e ".[dev]"` in the activated environment. If you are developing a feature, integrate changes using your normal Git workflow.
-- **uv tool from a checkout.** After updating the checkout, run `uv tool install --force .` to replace that tool. If you previously ran setup, `agent-reach update --sync-only` refreshes its tools and skill.
-- **Published Coco release.** `agent-reach update --check` checks Coco on GitHub. If a newer release is available, `agent-reach update` can upgrade a uv installation and refresh enabled tools and instructions. If GitHub has no public release, use the checkout workflow above.
+- **uv tool from a checkout.** After updating the checkout, run `uv tool install --force .` to replace that tool. If you previously ran setup, `skimfox update --sync-only` refreshes its tools and skill.
+- **Published Skimfox release.** `skimfox update --check` checks Skimfox on GitHub. If a newer release is available, `skimfox update` can upgrade a uv installation and refresh enabled tools and instructions. If GitHub has no public release, use the checkout workflow above.
 
 ## Migrate an existing installation
 
-Coco uses `~/.agent-reach/` and the `agent-reach` skill name. Switching between forks can replace the active command, linked instructions and shared settings. If you want to keep both environments independent, use a separate user account or container.
+Skimfox ships the `agent-reach` command and `agent_reach.api` imports for compatibility. New scripts should use `skimfox` and `skimfox.api`. Skimfox continues to read the existing configuration, sessions and managed tools in `~/.agent-reach/`. Keep that directory in place.
 
-For a deliberate migration, back up your configuration privately, then run `uv tool install --force .` from the Coco checkout. Open a new terminal and confirm `agent-reach version` reports the uv installation. On migration from 1.5 or earlier, `agent-reach setup` preserves configuration, can remove older program copies and reports suggested channels. Review the installation report before enabling more channels.
+- **Existing Python project.** Install Skimfox in a fresh virtual environment. The two distributions provide some of the same files, so installing both into one Python environment can break the compatibility commands.
+- **Existing agent skill.** Setup writes the `skimfox` skill separately and leaves any `agent-reach` skill in place. Select Skimfox in your agent if both appear. `SKIMFOX_LANG` takes precedence over the older `AGENT_REACH_LANG` setting.
+- **Existing uv tool.** Check `uv tool list` first. The compatibility command can conflict with the old launcher. Use `--force` only when you intend to switch the active command. Avoid switching between installations that share state.
+
+For a deliberate migration, back up your configuration privately, then run `uv tool install --force .` from the Skimfox checkout. Open a new terminal and confirm `skimfox version` reports the uv installation. On migration from 1.5 or earlier, `skimfox setup` preserves configuration, can remove older program copies and reports suggested channels. Review the installation report before enabling more channels.
 
 ## Remove
 
-Preview the affected files with `agent-reach uninstall --dry-run`. Only after reviewing the list, use `agent-reach uninstall` to remove managed state and instructions. Remove the uv tool separately with `uv tool uninstall agent-reach`. For an editable installation, deactivate the virtual environment when finished.
+Preview the affected files with `skimfox uninstall --dry-run`. Only after reviewing the list, use `skimfox uninstall` to remove managed state and instructions. Remove the uv tool separately with `uv tool uninstall skimfox`. For an editable installation, deactivate the virtual environment when finished.
 
 [See troubleshooting](troubleshooting.md) for missing tools, logins, connection errors and recovery.

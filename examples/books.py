@@ -1,7 +1,7 @@
 """Run `python examples/books.py` to try a channel without any network calls."""
 
-from agent_reach.channels.base import Action, Channel, Param
-from agent_reach.runtime.result import make_item
+from skimfox.channels.base import Action, Channel, Param
+from skimfox.runtime.result import make_item
 
 BOOKS = (
     ("The Time Machine", "H. G. Wells"),
@@ -41,7 +41,7 @@ class BooksChannel(Channel):
 
 
 if __name__ == "__main__":
-    from agent_reach.api import run
+    from skimfox.api import run
 
     result = run(BooksChannel(), "search", query="Wells", limit=1)
     if not result["ok"]:

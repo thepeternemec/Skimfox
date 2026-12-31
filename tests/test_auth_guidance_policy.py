@@ -12,7 +12,7 @@ def _policy_documents() -> list[Path]:
     documents = list(ROOT.glob("README*.md"))
     for directory in (
         ROOT / "docs",
-        ROOT / "agent_reach" / "skill",
+        ROOT / "skimfox" / "skill",
     ):
         documents.extend(directory.rglob("*.md"))
     return sorted(set(documents))
@@ -54,10 +54,10 @@ def test_xiaohongshu_guidance_never_starts_implicit_login():
 
 
 def test_public_guidance_never_installs_the_unrelated_pypi_package():
-    """The PyPI name is owned by another project; GitHub URLs are required."""
+    """Public installation instructions should use the verified checkout."""
     candidates = _policy_documents()
     bare_install = re.compile(
-        r"\bpip\s+install(?:\s+--upgrade)?\s+['\"]?agent-reach(?:\[[^\]]+\])?\b",
+        r"\bpip\s+install(?:\s+--upgrade)?\s+['\"]?(?:agent-reach|skimfox)(?:\[[^\]]+\])?\b",
         re.IGNORECASE,
     )
     violations = []
@@ -88,7 +88,7 @@ def test_public_guidance_never_puts_secrets_in_process_arguments():
     violations = []
     for path in _policy_documents():
         text = path.read_text(encoding="utf-8")
-        for marker in forbidden:
+        for marker in (*forbidden, *(m.replace("agent-reach", "skimfox") for m in forbidden)):
             if marker in text:
                 violations.append(f"{path.relative_to(ROOT)}: {marker}")
 

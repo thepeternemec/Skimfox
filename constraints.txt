@@ -1,4 +1,4 @@
-# Coco tested dependency set
+# Skimfox tested dependency set
 # Usage:
 #   python -m pip install -c constraints.txt -e ".[dev]"
 

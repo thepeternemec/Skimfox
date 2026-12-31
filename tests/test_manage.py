@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from agent_reach.channels.base import Action, Channel, Param
-from agent_reach.runtime import browser, manage, state, tools, update_notice
-from agent_reach.runtime.result import ReachError
-from agent_reach.utils.paths import home_dir
+from skimfox.channels.base import Action, Channel, Param
+from skimfox.runtime import browser, manage, state, tools, update_notice
+from skimfox.runtime.result import ReachError
+from skimfox.utils.paths import home_dir
 
 
 class _Base(Channel):
@@ -240,14 +240,14 @@ def test_npm_tool_gets_private_node_first(env):
     out = manage.add("linky")
     assert env["installs"] == ["node", "mcporter"]
     assert {t: e["version"] for t, e in state.load()["tools"].items()} == {"node": "1.2.3", "mcporter": "1.2.3"}
-    assert "agent-reach login linky" in out["next"]
+    assert "skimfox login linky" in out["next"]
 
 
 def test_browser_channel_add_never_opens_login_and_explicit_dedicated_remove_cleans_up(env):
     out = manage.add("site")
     assert "ensure_chrome" in env["calls"]
     assert env["calls"] == ["ensure_chrome", "setup"]
-    assert "If access requires login" in out["next"] and "agent-reach login site" in out["next"]
+    assert "If access requires login" in out["next"] and "skimfox login site" in out["next"]
     assert out["capability_summary"]["channels"][0]["reach_status"] == "unverified"
     manage.add("site2")
     browser.profile_dir().mkdir(parents=True)
@@ -334,7 +334,7 @@ def test_update_check_compares_versions_and_refreshes_the_cache(monkeypatch, lat
 def test_upgrade_reinstalls_the_release_with_uv():
     cmd = manage.upgrade_command("2.0.1")
     assert cmd[:4] == ["uv", "tool", "install", "--force"]
-    assert cmd[-1] == "https://github.com/thepeternemec/Coco/archive/refs/tags/v2.0.1.zip"
+    assert cmd[-1] == "https://github.com/thepeternemec/Skimfox/archive/refs/tags/v2.0.1.zip"
 
 
 def test_update_from_a_non_uv_install_moves_itself_to_uv(env, monkeypatch, tmp_path):
@@ -348,7 +348,7 @@ def test_update_from_a_non_uv_install_moves_itself_to_uv(env, monkeypatch, tmp_p
         def __init__(self, stdout=""):
             self.returncode, self.stdout, self.stderr = 0, stdout, ""
 
-    exe = tmp_path / ("agent-reach.exe" if os.name == "nt" else "agent-reach")
+    exe = tmp_path / ("skimfox.exe" if os.name == "nt" else "skimfox")
 
     def run(cmd, **kw):
         calls.append(cmd)
@@ -377,7 +377,7 @@ def test_migration_suggests_channels_from_the_old_config(env):
 
 
 def test_upgrade_report_explains_the_move_from_1_5():
-    from agent_reach.runtime import onboarding
+    from skimfox.runtime import onboarding
     assert onboarding._upgrade_lines({"migration": None}) == []
     text = "\n".join(onboarding._upgrade_lines({
         "migration": {"suggested_channels": ["twitter"]},
@@ -392,7 +392,7 @@ def _old_venv(root):
 
 
 def test_old_pipx_copy_and_its_launcher_are_removed(monkeypatch, tmp_path):
-    from agent_reach.runtime import legacy
+    from skimfox.runtime import legacy
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.delenv("PIPX_HOME", raising=False)
     monkeypatch.delenv("PIPX_BIN_DIR", raising=False)
@@ -411,8 +411,8 @@ def test_old_pipx_copy_and_its_launcher_are_removed(monkeypatch, tmp_path):
     assert (tmp_path / ".agent-reach-venv").is_dir()
 
 
-def test_old_shared_venv_only_loses_agent_reach(monkeypatch, tmp_path):
-    from agent_reach.runtime import legacy
+def test_old_shared_venv_only_loses_skimfox(monkeypatch, tmp_path):
+    from skimfox.runtime import legacy
     monkeypatch.setattr(legacy, "_pipx_reported_venvs", lambda: "")
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.delenv("PIPX_HOME", raising=False)
@@ -439,7 +439,7 @@ def test_update_without_new_release_still_upgrades_tools(env, monkeypatch):
 
 
 def _cli_json(capsys, argv):
-    from agent_reach.runtime import cli
+    from skimfox.runtime import cli
 
     cli.main(argv)
     return json.loads(capsys.readouterr().out.strip().splitlines()[-1])
@@ -555,7 +555,7 @@ def test_setup_adds_default_channels_and_survives_a_failing_install(env, monkeyp
     assert by_name["web"]["ok"] is True
     assert by_name["broken"]["ok"] is False and by_name["broken"]["error"]["code"] == "UPSTREAM_BROKEN"
     assert "prerequisites" not in result, "prerequisites are installed, not reported"
-    assert result["logins"] == [{"channel": "broken", "command": "agent-reach login broken",
+    assert result["logins"] == [{"channel": "broken", "command": "skimfox login broken",
                                   "when": "only_if_required"}]
     optional = {c["channel"]: c["needs"] for c in result["optional_channels"]}
     assert set(optional) == {"bili", "bili2", "needy", "site", "site2", "linky"}
@@ -574,7 +574,7 @@ def test_setup_adds_default_channels_and_survives_a_failing_install(env, monkeyp
 
 
 def test_setup_text_displays_compact_capability_table_and_keeps_json_mode(env, capsys, monkeypatch):
-    from agent_reach.runtime import cli, onboarding
+    from skimfox.runtime import cli, onboarding
 
     monkeypatch.setattr(onboarding, '_local_greeting', lambda: 'Good morning!')
 
@@ -614,7 +614,7 @@ def test_setup_receipt_never_overwrites_a_linked_foreign_file(env, tmp_path):
 def test_uninstall_removes_only_what_we_own(env):
     manage.add("bili")
     root = state.root()
-    from agent_reach.config import Config
+    from skimfox.config import Config
     Config().set("test", 1)
     (root / "my-notes").mkdir()
     (root / "tools" / "someone-elses-tool").mkdir(parents=True)
@@ -649,7 +649,7 @@ def test_skill_lists_every_channel_and_has_no_placeholders(env):
 
 def _seed_our_copy(path):
     path.mkdir(parents=True)
-    (path / "SKILL.md").write_text("---\nname: agent-reach\ndescription: old\n---\nold\n")
+    (path / "SKILL.md").write_text("---\nname: skimfox\ndescription: old\n---\nold\n")
     (path / "references").mkdir()
 
 
@@ -675,11 +675,11 @@ def test_skill_one_real_copy_linked_only_for_present_ais(env):
     for d in (".claude", ".codex", ".openclaw"):
         (home / d).mkdir()
     result = manage.place_skill()
-    real = home / ".agents" / "skills" / "agent-reach"
+    real = home / ".agents" / "skills" / "skimfox"
     assert (real / "SKILL.md").is_file()
     for name in ("sessions.md", "maintenance.md"):
         assert (real / "references" / name).is_file()
-    for link in (home / ".claude" / "skills" / "agent-reach", home / ".openclaw" / "skills" / "agent-reach"):
+    for link in (home / ".claude" / "skills" / "skimfox", home / ".openclaw" / "skills" / "skimfox"):
         assert link.is_symlink() and os.path.realpath(link) == os.path.realpath(real)
     assert not (home / ".codex" / "skills").exists(), "codex reads ~/.agents/skills itself"
     assert not (home / ".cursor").exists(), "absent AIs get nothing"
@@ -689,12 +689,12 @@ def test_skill_one_real_copy_linked_only_for_present_ais(env):
 
 def test_skill_replaces_our_old_copy_but_not_a_foreign_one(env):
     home = home_dir()
-    ours = home / ".claude" / "skills" / "agent-reach"
+    ours = home / ".claude" / "skills" / "skimfox"
     _seed_our_copy(ours)
-    foreign = home / ".cursor" / "skills" / "agent-reach"
+    foreign = home / ".cursor" / "skills" / "skimfox"
     foreign.mkdir(parents=True)
     (foreign / "SKILL.md").write_text("---\nname: someone-else\n---\n")
-    native_old = home / ".codex" / "skills" / "agent-reach"
+    native_old = home / ".codex" / "skills" / "skimfox"
     _seed_our_copy(native_old)
     result = manage.place_skill()
     assert ours.is_dir() and not ours.is_symlink()
@@ -712,13 +712,13 @@ def test_skill_falls_back_to_a_copy_without_symlink_rights(env, monkeypatch):
 
     monkeypatch.setattr(type(home), "symlink_to", no_symlinks)
     result = manage.place_skill()
-    copy = home / ".claude" / "skills" / "agent-reach"
+    copy = home / ".claude" / "skills" / "skimfox"
     assert not copy.is_symlink() and (copy / "SKILL.md").is_file()
     for name in ("sessions.md", "maintenance.md", "capabilities.md"):
         assert (copy / "references" / name).read_text(encoding="utf-8") == (
             manage.skill_dir() / "references" / name).read_text(encoding="utf-8")
     assert result["copies"] == [str(copy)] and result["links"] == []
-    (copy / "SKILL.md").write_text("---\nname: agent-reach\n---\nstale\n")
+    (copy / "SKILL.md").write_text("---\nname: skimfox\n---\nstale\n")
     manage.place_skill()
     assert "stale" not in (copy / "SKILL.md").read_text(encoding="utf-8"), "update refreshes recorded copies"
     manage.uninstall()
@@ -731,16 +731,16 @@ def test_skill_link_for_an_unlisted_ai_and_uninstall_removes_everything(env):
     manage.place_skill()
     other = home / "my-ai" / "skills"
     manage.link_skill(str(other))
-    assert (other / "agent-reach").is_symlink()
+    assert (other / "skimfox").is_symlink()
     manage.place_skill()
-    stray = home / ".gemini" / "skills" / "agent-reach"
+    stray = home / ".gemini" / "skills" / "skimfox"
     stray.parent.mkdir(parents=True)
-    stray.symlink_to(home / ".agents" / "skills" / "agent-reach")
-    assert (other / "agent-reach").is_symlink(), "update keeps recorded links"
+    stray.symlink_to(home / ".agents" / "skills" / "skimfox")
+    assert (other / "skimfox").is_symlink(), "update keeps recorded links"
     manage.uninstall()
     assert stray.is_symlink(), "unrecorded shortcut is retained"
-    for p in (other / "agent-reach", home / ".claude" / "skills" / "agent-reach",
-              home / ".agents" / "skills" / "agent-reach"):
+    for p in (other / "skimfox", home / ".claude" / "skills" / "skimfox",
+              home / ".agents" / "skills" / "skimfox"):
         assert not p.exists() and not p.is_symlink()
 
 
@@ -748,7 +748,7 @@ def test_skill_link_for_an_unlisted_ai_and_uninstall_removes_everything(env):
 
 
 def test_configure_saves_known_keys_only(env):
-    from agent_reach.config import Config
+    from skimfox.config import Config
 
     manage.configure("groq-key", "gsk_test")
     assert Config(read_only=True).get("groq_api_key") == "gsk_test"
@@ -757,7 +757,7 @@ def test_configure_saves_known_keys_only(env):
 
 
 def test_configure_browser_port_moves_the_dedicated_browser(env, monkeypatch):
-    from agent_reach.runtime import browser
+    from skimfox.runtime import browser
 
     assert browser.configured_port() == browser.DEFAULT_CDP_PORT
     for bad in ("80", "70000", "abc", "9333x", "9²"):
@@ -772,7 +772,7 @@ def test_configure_browser_port_moves_the_dedicated_browser(env, monkeypatch):
 
 
 def test_browser_port_change_lifts_pauses_for_browser_channels_only(env, monkeypatch):
-    from agent_reach.runtime import browser
+    from skimfox.runtime import browser
 
     monkeypatch.setattr(browser, "watcher_running", lambda: False)
     before = {name: manage.fingerprint(name) for name in ("site", "web")}
@@ -834,7 +834,7 @@ def test_setup_prunes_only_our_retired_mcp_transport(env, owner):
 
 
 def test_retired_mcp_cleanup_preserves_changed_private_path(env, monkeypatch):
-    from agent_reach.utils import paths
+    from skimfox.utils import paths
     path = home_dir() / ".cursor/mcp.json"
     path.parent.mkdir()
     path.write_text("unchanged")
@@ -852,13 +852,13 @@ def test_skill_unlink_survives_update_until_linked_again(env):
     manage.place_skill()
     claude = home / ".claude" / "skills"
     manage.unlink_skill(str(claude))
-    assert not (claude / "agent-reach").exists() and not (claude / "agent-reach").is_symlink()
+    assert not (claude / "skimfox").exists() and not (claude / "skimfox").is_symlink()
     manage.place_skill()
-    assert not (claude / "agent-reach").is_symlink(), "setup/update respect the opt-out"
-    assert (home / ".agents" / "skills" / "agent-reach" / "SKILL.md").is_file(), "the real copy stays"
+    assert not (claude / "skimfox").is_symlink(), "setup/update respect the opt-out"
+    assert (home / ".agents" / "skills" / "skimfox" / "SKILL.md").is_file(), "the real copy stays"
     with pytest.raises(ReachError):
         manage.unlink_skill(str(home / ".agents" / "skills"))
-    foreign = home / "other" / "skills" / "agent-reach"
+    foreign = home / "other" / "skills" / "skimfox"
     foreign.mkdir(parents=True)
     (foreign / "SKILL.md").write_text("---\nname: something-else\n---\n")
     with pytest.raises(ReachError):
@@ -866,7 +866,7 @@ def test_skill_unlink_survives_update_until_linked_again(env):
     assert foreign.is_dir(), "a foreign skill is never removed"
     manage.link_skill(str(claude))
     manage.place_skill()
-    assert (claude / "agent-reach").is_symlink(), "link clears the opt-out"
+    assert (claude / "skimfox").is_symlink(), "link clears the opt-out"
 
 
 @pytest.mark.parametrize("method", ["uv", "other"])
@@ -879,14 +879,14 @@ def test_update_reports_failed_new_copy_before_removing_old_install(
     env, monkeypatch, tmp_path, capsys, method, returncode, payload
 ):
     """A downloaded release is not a successful update until its setup/sync succeeds."""
-    from agent_reach.runtime import cli
+    from skimfox.runtime import cli
 
     monkeypatch.setattr(manage, "update_check", lambda: {
         "current": "2.0.0", "latest": "2.0.1", "update_available": True,
     })
     monkeypatch.setattr(manage, "install_method", lambda: method)
     monkeypatch.setattr(manage.tools, "resolve", lambda c: "/fake/uv" if c == "uv" else None)
-    exe = tmp_path / ("agent-reach.exe" if os.name == "nt" else "agent-reach")
+    exe = tmp_path / ("skimfox.exe" if os.name == "nt" else "skimfox")
     monkeypatch.setattr(manage.shutil, "which", lambda c: str(exe))
     calls = []
 

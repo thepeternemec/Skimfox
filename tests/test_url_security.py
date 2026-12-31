@@ -2,19 +2,19 @@
 
 import pytest
 
-from agent_reach.channels.bilibili import BilibiliChannel
-from agent_reach.channels.facebook import FacebookChannel
-from agent_reach.channels.github import GitHubChannel
-from agent_reach.channels.instagram import InstagramChannel
-from agent_reach.channels.linkedin import LinkedInChannel
-from agent_reach.channels.reddit import RedditChannel
-from agent_reach.channels.twitter import TwitterChannel
-from agent_reach.channels.v2ex import V2EXChannel
-from agent_reach.channels.xiaohongshu import XiaoHongShuChannel
-from agent_reach.channels.xiaoyuzhou import XiaoyuzhouChannel
-from agent_reach.channels.xueqiu import XueqiuChannel
-from agent_reach.channels.youtube import YouTubeChannel
-from agent_reach.utils.url import host_matches
+from skimfox.channels.bilibili import BilibiliChannel
+from skimfox.channels.facebook import FacebookChannel
+from skimfox.channels.github import GitHubChannel
+from skimfox.channels.instagram import InstagramChannel
+from skimfox.channels.linkedin import LinkedInChannel
+from skimfox.channels.reddit import RedditChannel
+from skimfox.channels.twitter import TwitterChannel
+from skimfox.channels.v2ex import V2EXChannel
+from skimfox.channels.xiaohongshu import XiaoHongShuChannel
+from skimfox.channels.xiaoyuzhou import XiaoyuzhouChannel
+from skimfox.channels.xueqiu import XueqiuChannel
+from skimfox.channels.youtube import YouTubeChannel
+from skimfox.utils.url import host_matches
 
 
 @pytest.mark.parametrize(

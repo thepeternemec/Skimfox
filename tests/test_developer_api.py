@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from agent_reach.channels import get_channel, github
-from agent_reach.runtime import cli, state
+from skimfox.channels import get_channel, github
+from skimfox.runtime import cli, state
 
 
 def test_catalog_is_shared_with_cli_and_safe_to_edit(capsys):
-    from agent_reach.api import list_channels
+    from skimfox.api import list_channels
 
     catalog = list_channels()
     assert cli.main(["channels"]) == 0
@@ -24,7 +24,7 @@ def test_catalog_is_shared_with_cli_and_safe_to_edit(capsys):
 
 
 def test_run_uses_requested_backend_and_normalizes_arguments(monkeypatch, capsys):
-    from agent_reach.api import run
+    from skimfox.api import run
 
     def search(path, timeout):
         assert path == "/search/repositories?q=hello+world&per_page=2"
@@ -49,7 +49,7 @@ def test_run_uses_requested_backend_and_normalizes_arguments(monkeypatch, capsys
     ("github", "search", {"query": "q", "timeout": 0}),
 ])
 def test_bad_calls_return_errors_before_io(channel, action, params):
-    from agent_reach.api import run
+    from skimfox.api import run
 
     result = run(channel, action, **params)
     assert result["ok"] is False
@@ -60,7 +60,7 @@ def test_bad_calls_return_errors_before_io(channel, action, params):
 
 
 def test_read_uses_the_same_site_routing_as_cli(monkeypatch):
-    from agent_reach.api import read
+    from skimfox.api import read
 
     def get(path, timeout, accept=None):
         if path == "/repos/demo/hello/readme":
@@ -75,14 +75,14 @@ def test_read_uses_the_same_site_routing_as_cli(monkeypatch):
 
 
 def test_read_rejects_empty_urls():
-    from agent_reach.api import read
+    from skimfox.api import read
 
     assert read("   ")["error"]["code"] == "BAD_INPUT"
     assert not state.exists()
 
 
 def test_run_accepts_a_channel_instance_with_its_own_deadline():
-    from agent_reach.api import Action, Channel, Param, make_item, run
+    from skimfox.api import Action, Channel, Param, make_item, run
 
     class Demo(Channel):
         name = "demo"
@@ -110,8 +110,8 @@ def test_offline_example_runs_as_documented():
 
 
 def test_books_example_honors_limits_and_validates_input():
-    from agent_reach.api import run
     from examples.books import BooksChannel
+    from skimfox.api import run
 
     books = BooksChannel()
     result = run(books, "search", query="wells", limit=2)

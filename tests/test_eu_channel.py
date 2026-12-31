@@ -5,9 +5,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from agent_reach.api import read, run
-from agent_reach.channels import get_channel
-from agent_reach.runtime import cli, state
+from skimfox.api import read, run
+from skimfox.channels import get_channel
+from skimfox.runtime import cli, state
 
 RECORD = {
     "id": "velo-paris",
@@ -37,7 +37,7 @@ def portal(monkeypatch, result):
         calls.append(urlsplit(url))
         return json.dumps({"result": result}).encode()
 
-    monkeypatch.setattr("agent_reach.channels.eu.http_request", request)
+    monkeypatch.setattr("skimfox.channels.eu.http_request", request)
     return calls
 
 
@@ -123,8 +123,8 @@ def test_eu_bad_upstream_response_is_not_an_empty_search(monkeypatch, data):
 
 
 def test_eu_action_help_and_setup_describe_metadata_only(capsys):
-    from agent_reach.channels import get_all_channels
-    from agent_reach.runtime import onboarding
+    from skimfox.channels import get_all_channels
+    from skimfox.runtime import onboarding
 
     assert cli.main(["eu", "search", "--help"]) == 0
     help_text = capsys.readouterr().out

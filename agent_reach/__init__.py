@@ -1,6 +1,5 @@
-# -*- coding: utf-8 -*-
-"""Agent Reach — internet access for AI agents."""
+"""Compatibility imports for the original public API. New code can use skimfox."""
 
-__version__ = "1.6.2"
+from skimfox import __version__
 
 __all__ = ["__version__"]

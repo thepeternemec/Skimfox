@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tests for agent_reach.transcribe — provider routing, fallback, and errors."""
+"""Tests for skimfox.transcribe — provider routing, fallback, and errors."""
 
 import os
 import subprocess
@@ -8,8 +8,8 @@ from typing import List
 
 import pytest
 
-from agent_reach import transcribe as tr
-from agent_reach.config import Config
+from skimfox import transcribe as tr
+from skimfox.config import Config
 
 # --- Fixtures ----------------------------------------------------------- #
 
@@ -535,7 +535,7 @@ class TestOrchestrator:
         created_work_dirs = []
 
         def fake_download(source, out_dir):
-            from agent_reach.runtime import state
+            from skimfox.runtime import state
             assert Path(out_dir).parent == state.root()
             assert state.owned_path(Path(out_dir))
             created_work_dirs.append(Path(out_dir))

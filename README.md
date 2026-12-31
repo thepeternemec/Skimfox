@@ -1,68 +1,81 @@
-# Coco
+<p align="center">
+  <img src="docs/assets/skimfox.png" width="146" height="146" alt="The Skimfox mascot, a red fox with an S-shaped tail">
+</p>
 
-**European open data and the wider web, in one CLI and Python API.**
+<h1 align="center">Skimfox</h1>
+<p align="center"><strong>Let your AI agent do the tab-hopping.</strong></p>
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#explore-european-data">European data</a> ·
+  <a href="#use-it-from-python">Python API</a> ·
+  <a href="docs/development.md">Build a channel</a> ·
+  <a href="docs/install.md">Agent setup</a>
+</p>
 
-Find [cycle paths in Paris](https://data.europa.eu/data/datasets/https-opendata-paris-fr-explore-dataset-amenagements-cyclables-?locale=fr), read Vienna’s bicycle parking catalogue in German, or search GitHub for night train projects. Coco gives your AI agent the same JSON format across 15 channels, including Reddit and YouTube.
+Skimfox gives AI agents a CLI and Python API for **15 sources**. Search GitHub, read Reddit discussions, fetch YouTube captions or explore European open data. Every request returns the same JSON structure, including source links and a record of which backends responded.
 
-[Quick start](#quick-start) · [European data](#explore-european-data) · [Python API](#use-it-from-python) · [Add a channel](docs/development.md) · [Agent setup](docs/install.md) · [Troubleshooting](docs/troubleshooting.md)
+```bash
+skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 3
+```
 
-Coco is an English-first fork of [Agent Reach](https://github.com/Panniantong/Agent-Reach). It keeps the `agent-reach` command, the `agent_reach` Python package and the version 1 JSON format.
+Try it with the [Paris cycle network](https://data.europa.eu/data/datasets/https-opendata-paris-fr-explore-dataset-amenagements-cyclables-?locale=fr). You can search the European data portal without an account, browser or API key.
 
 ## Quick start
 
-Use Python 3.10 or newer. Install from this checkout. An unrelated project uses the same package name on PyPI. If you’re previewing a branch, select **Code → Download ZIP** on that branch, extract it and start inside the folder at the `python3` step.
+Use Python 3.10 or newer. For a development install, clone the repository and create a virtual environment. For a standalone command, see the [uv installation guide](docs/install.md#install-for-an-agent).
 
 ```bash
-git clone https://github.com/thepeternemec/Coco.git
-cd Coco
+git clone https://github.com/thepeternemec/Skimfox.git
+cd Skimfox
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -c constraints.txt -e ".[dev]"
-agent-reach channels --text
+skimfox channels --text
 python examples/books.py
 ```
 
 On Windows, create the environment with `py -3 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell.
 
-The example searches a tiny local library and prints **The Time Machine**. Once installed, both commands work offline without keys, a browser or `setup`. Edit [the example](examples/books.py) and run it again to try a new action.
+The last two commands run offline. The [books example](examples/books.py) searches a local library and prints `The Time Machine by H. G. Wells`. Change the query to try your own search without running `setup`.
+
+Upgrading from Agent Reach? Existing `agent-reach` commands and `agent_reach.api` imports still work. Read the [migration notes](docs/install.md#migrate-an-existing-installation) before installing over a previous copy.
 
 ## Explore European data
 
-Search the [European data portal](https://data.europa.eu/) in French, then look up Vienna’s bicycle parking dataset in German. Both commands work without an account, API key or browser.
+Use a dataset ID or link from a [European data portal](https://data.europa.eu/) search to inspect a record. For example, read Vienna’s bicycle parking catalogue in German.
 
 ```bash
-agent-reach eu search "pistes cyclables Paris" --country fr --lang fr --limit 3
-agent-reach eu read 97ef14eb-f280-48a7-96c0-df03859b06c2 --lang de
+skimfox eu read 97ef14eb-f280-48a7-96c0-df03859b06c2 --lang de
 ```
 
 - **Country** filters the catalogue by its two-letter country code. A catalogue can cover places beyond its borders.
 - **Language** selects the title and description where available. English is the default. A dataset link can set the language with `?locale=de`. An explicit `--lang` takes precedence.
-- **Source** links to the catalogue record. Each result includes available file formats and language details in `raw`. Coco reads metadata and leaves the dataset files on the publisher’s site.
+- **Source** links to the catalogue record. Each result includes available file formats and language details in `raw`. Skimfox reads metadata and leaves the dataset files on the publisher’s site.
 
 ## Search the wider web
 
 Try a public GitHub search for open-source projects about European night trains. These requests use GitHub’s public API and are subject to rate limits.
 
 ```bash
-agent-reach github search --help
-agent-reach github search "night trains Europe" --limit 3 --backend github-api
-agent-reach read https://github.com/thepeternemec/Coco --backend github-api
+skimfox github search --help
+skimfox github search "night trains Europe" --limit 3 --backend github-api
+skimfox read https://github.com/thepeternemec/Skimfox --backend github-api
 ```
 
 | To do this | Run |
 | --- | --- |
-| See the actions for one platform | `agent-reach channels youtube --text` |
-| Inspect arguments, defaults and backends as JSON | `agent-reach channels youtube` |
-| Prefer French captions, then English | `agent-reach youtube subtitle jNQXAC9IVRw --lang fr,en` |
-| Check local configuration offline | `agent-reach doctor --text` |
-| Test a channel against the live service | `agent-reach check github --text` |
+| See the actions for one platform | `skimfox channels youtube --text` |
+| Inspect arguments, defaults and backends as JSON | `skimfox channels youtube` |
+| Prefer French captions, then English | `skimfox youtube subtitle jNQXAC9IVRw --lang fr,en` |
+| Check local configuration offline | `skimfox doctor --text` |
+| Test a channel against the live service | `skimfox check github --text` |
 
-If the console script is outside your PATH, use `python -m agent_reach` with the same arguments.
+If the console script is outside your PATH, use `python -m skimfox` with the same arguments.
 
 ## Use it from Python
 
 ```python
-from agent_reach.api import read, run
+from skimfox.api import read, run
 
 result = run("eu", "search", query="aménagements cyclables", country="fr", lang="fr", limit=3)
 if result["ok"]:
@@ -92,16 +105,18 @@ The [developer guide](docs/development.md) explains the response format, local c
 | Optional | `xueqiu`, `xiaoyuzhou` | Stock quotes and community posts, or podcast transcription |
 | Experimental | `twitter`, `facebook`, `instagram` | Platform-specific search, profiles and posts. Availability can change |
 
-`setup` prepares default channels. Add others as needed with `agent-reach add <channel>`. A channel can offer public results before setup. Access varies by action, account and service. See [capabilities and limits](agent_reach/skill/references/capabilities.md).
+`setup` prepares default channels. Add others as needed with `skimfox add <channel>`. A channel can offer public results before setup. Access varies by action, account and service. See [capabilities and limits](skimfox/skill/references/capabilities.md).
 
 ## Before enabling integrations
 
-- **Local state.** Coco shares `~/.agent-reach/` with Agent Reach. Setup can install channel tools, migrate older installations and link instructions into detected agents' skill folders. See the [installation guide](docs/install.md) before running it.
-- **Accounts.** Browser integrations can copy a site's session from a connected browser into a dedicated profile on first use. Review [session handling](agent_reach/skill/references/sessions.md) before using a signed-in channel. Only the user signs in.
+- **Local state.** Skimfox shares `~/.agent-reach/` with Agent Reach. Setup can install channel tools, migrate older installations and link instructions into detected agents' skill folders. See the [installation guide](docs/install.md) before running it.
+- **Accounts.** Browser integrations can copy a site's session from a connected browser into a dedicated profile on first use. Review [session handling](skimfox/skill/references/sessions.md) before using a signed-in channel. Only the user signs in.
 - **External services.** Web search and reading can send queries and URLs to Exa or Jina. Transcription sends audio to Groq or OpenAI and can use paid quota. Keep private data out of public requests. Enter keys through the interactive configuration prompt.
 
 ## Contribute
 
 Run `python -m pytest -q` for the offline suite. See [CONTRIBUTING.md](CONTRIBUTING.md) for all checks and the release process. Report vulnerabilities [privately](SECURITY.md).
 
-Coco builds on the work of the Agent Reach contributors. [MIT license](LICENSE) · [Changelog](CHANGELOG.md)
+Skimfox is an English-first fork of [Agent Reach](https://github.com/Panniantong/Agent-Reach). We thank the original contributors and preserve the version 1 JSON format.
+
+[MIT licence](LICENSE) · [Changelog](CHANGELOG.md) · [Troubleshooting](docs/troubleshooting.md)

@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from agent_reach.runtime import browser_binding as bb
-from agent_reach.runtime.clock import Clock
-from agent_reach.runtime.result import ReachError
+from skimfox.runtime import browser_binding as bb
+from skimfox.runtime.clock import Clock
+from skimfox.runtime.result import ReachError
 
 
 @pytest.fixture(autouse=True)
@@ -91,7 +91,7 @@ def test_exclusive_waits_for_running_queries_and_holds_off_new_ones(monkeypatch)
 
 
 def test_parallel_same_site_searches_stay_spaced(monkeypatch):
-    from agent_reach.runtime import dispatch, state
+    from skimfox.runtime import dispatch, state
 
     monkeypatch.setattr(dispatch, "BROWSER_SEARCH_INTERVAL", 0.8)
     stamps = []

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from agent_reach.channels import get_all_channels, youtube
-from agent_reach.runtime import cli, manage, onboarding
+from skimfox.channels import get_all_channels, youtube
+from skimfox.runtime import cli, manage, onboarding
 
 HAN = re.compile(r"[\u3400-\u9fff]")
 
@@ -60,6 +60,6 @@ def test_caption_preference_is_english_unless_overridden(monkeypatch, capsys, la
 
 
 def test_podcast_script_explains_usage_in_english(bash_executable):
-    script = Path(__file__).resolve().parents[1] / "agent_reach/scripts/transcribe_xiaoyuzhou.sh"
+    script = Path(__file__).resolve().parents[1] / "skimfox/scripts/transcribe_xiaoyuzhou.sh"
     result = subprocess.run([bash_executable, script.as_posix(), "--help"], check=True, capture_output=True)
     assert b"Usage" in result.stdout and b"--polish" in result.stdout

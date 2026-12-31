@@ -8,7 +8,7 @@
 
 ## Reporting a Vulnerability
 
-Please report vulnerabilities affecting Coco through [GitHub private reporting](https://github.com/thepeternemec/Coco/security/advisories/new) when available. If private reporting is unavailable, contact the repository owner privately to arrange a reporting channel. For defects shared with the upstream project, use [Agent Reach's private reporting channel](https://github.com/Panniantong/Agent-Reach/security/advisories/new).
+Please report vulnerabilities affecting Skimfox through [GitHub private reporting](https://github.com/thepeternemec/Skimfox/security/advisories/new) when available. If private reporting is unavailable, contact the repository owner privately to arrange a reporting channel. For defects shared with the upstream project, use [Agent Reach's private reporting channel](https://github.com/Panniantong/Agent-Reach/security/advisories/new).
 
 Keep vulnerability details out of public issues. Redact credentials, personal information and session data.
 

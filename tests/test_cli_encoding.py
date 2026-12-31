@@ -12,7 +12,7 @@ import pytest
 def test_json_output_preserves_unicode_with_legacy_encoding(monkeypatch, errors, args):
     monkeypatch.setenv("PYTHONIOENCODING", f"cp1252:{errors}")
     result = subprocess.run(
-        [sys.executable, "-m", "agent_reach.cli", *args],
+        [sys.executable, "-m", "skimfox.cli", *args],
         capture_output=True,
         check=False,
     )
@@ -28,7 +28,7 @@ def test_json_output_preserves_unicode_with_legacy_encoding(monkeypatch, errors,
 def test_json_output_keeps_readable_utf8(monkeypatch):
     monkeypatch.setenv("PYTHONIOENCODING", "utf-8")
     result = subprocess.run(
-        [sys.executable, "-m", "agent_reach.cli", "unknown-网页"],
+        [sys.executable, "-m", "skimfox.cli", "unknown-网页"],
         capture_output=True,
         check=False,
     )

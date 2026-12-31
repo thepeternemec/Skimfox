@@ -1,6 +1,6 @@
 # Shared dedicated browser implementation and acceptance
 
-> Historical Agent Reach design notes. For current Coco behavior, see the [installation guide](../install.md) and [session reference](../../agent_reach/skill/references/sessions.md).
+> Historical Agent Reach design notes. For current Skimfox behavior, see the [installation guide](../install.md) and [session reference](../../skimfox/skill/references/sessions.md).
 
 **Goal:** Ship the user-confirmed 1.6.0 scope with one Reach-owned browser, upstream extraction, and predictable setup/login/removal.
 

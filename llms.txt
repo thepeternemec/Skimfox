@@ -1,25 +1,25 @@
-# Coco
+# Skimfox
 
-> Search European open data and the wider web with Coco, an English-first fork of Agent Reach. Query read-only platform content via the agent-reach CLI or agent_reach.api in Python. Install the Coco checkout. An unrelated project owns the same package name on PyPI.
+> Skimfox gives AI agents read-only access to 15 sources including the European data portal, GitHub, Reddit and YouTube. Use the `skimfox` CLI or `skimfox.api` in Python. Install from [the Skimfox repository](https://github.com/thepeternemec/Skimfox).
 
 ## Start
 
-- [README](https://github.com/thepeternemec/Coco/blob/main/README.md) includes an offline quick start using Python 3.10+.
-- [Python API and channel development](https://github.com/thepeternemec/Coco/blob/main/docs/development.md) covers run, read, list_channels and how to extend the registry.
-- [Offline example](https://github.com/thepeternemec/Coco/blob/main/examples/books.py) runs without a browser, account or network.
-- [Installation and updates](https://github.com/thepeternemec/Coco/blob/main/docs/install.md) explains setup, agent skills and shared local state.
+- [README](https://github.com/thepeternemec/Skimfox/blob/main/README.md) includes an offline quick start using Python 3.10+.
+- [Python API and channel development](https://github.com/thepeternemec/Skimfox/blob/main/docs/development.md) covers run, read, list_channels and how to extend the registry.
+- [Offline example](https://github.com/thepeternemec/Skimfox/blob/main/examples/books.py) runs without a browser, account or network.
+- [Installation and updates](https://github.com/thepeternemec/Skimfox/blob/main/docs/install.md) explains setup, agent skills and shared local state.
 
 ## Commands
 
-- `agent-reach channels` returns the channel catalog as JSON. Use `agent-reach channels github --text` or `agent-reach github search --help` for human-readable usage.
-- `agent-reach eu search "pistes cyclables Paris" --country fr --lang fr --limit 3` searches [data.europa.eu](https://data.europa.eu/). `agent-reach eu read <id-or-link>` returns catalogue metadata. Check `raw` for language and translation flags.
-- `agent-reach github search "sqlite" --limit 3 --backend github-api` queries public GitHub repositories.
-- `agent-reach read <url>` selects a reader. `--backend public-web` restricts supported actions to public results.
+- `skimfox channels` returns the channel catalog as JSON. Use `skimfox channels github --text` or `skimfox github search --help` for human-readable usage.
+- `skimfox eu search "pistes cyclables Paris" --country fr --lang fr --limit 3` searches [data.europa.eu](https://data.europa.eu/). `skimfox eu read <id-or-link>` returns catalogue metadata. Check `raw` for language and translation flags.
+- `skimfox github search "sqlite" --limit 3 --backend github-api` queries public GitHub repositories.
+- `skimfox read <url>` selects a reader. `--backend public-web` restricts supported actions to public results.
 - Query results have schema_version, ok, channel, action, backend, items, meta and error. Check ok and error.code. Inspect meta.attempts and the public content scope before claiming completeness.
-- `agent-reach doctor --text` checks local state offline. `agent-reach check <channel> --text` makes live requests.
+- `skimfox doctor --text` checks local state offline. `skimfox check <channel> --text` makes live requests.
 
 ## Access and limits
 
-- [Capabilities](https://github.com/thepeternemec/Coco/blob/main/agent_reach/skill/references/capabilities.md) explains what each site can provide.
-- [Sessions](https://github.com/thepeternemec/Coco/blob/main/agent_reach/skill/references/sessions.md) describes the dedicated browser and site-specific reuse from connected profiles. Only users sign in. Never request passwords or print credentials.
-- [Troubleshooting](https://github.com/thepeternemec/Coco/blob/main/docs/troubleshooting.md) covers error codes, diagnostics and recovery.
+- [Capabilities](https://github.com/thepeternemec/Skimfox/blob/main/skimfox/skill/references/capabilities.md) explains what each site can provide.
+- [Sessions](https://github.com/thepeternemec/Skimfox/blob/main/skimfox/skill/references/sessions.md) describes the dedicated browser and site-specific reuse from connected profiles. Only users sign in. Never request passwords or print credentials.
+- [Troubleshooting](https://github.com/thepeternemec/Skimfox/blob/main/docs/troubleshooting.md) covers error codes, diagnostics and recovery.

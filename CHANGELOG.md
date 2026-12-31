@@ -2,12 +2,13 @@
 
 ## [Unreleased]
 
+- Skimfox is the new repository, CLI, Python package and agent skill name. The `agent-reach` launcher, `agent_reach.api` imports and existing `~/.agent-reach/` settings remain compatible. See the [migration notes](docs/install.md#migrate-an-existing-installation).
 - Search the European data portal with `eu search` and inspect a dataset with `eu read`. Filter by catalogue country, choose a preferred language and see where the portal flags machine translation.
-- Coco now opens in English. Channel descriptions, setup reports, errors and agent references use English. The Chinese agent template remains available with `AGENT_REACH_LANG=zh`.
-- Explore a single channel with `agent-reach channels github --text` and inspect arguments with `agent-reach github search --help`.
-- Import `list_channels`, `run` and `read` from `agent_reach.api`. You can pass your own channel instance to `run`. Try [the offline example](examples/books.py).
+- Skimfox now opens in English. Channel descriptions, setup reports, errors and agent references use English. The Chinese agent template remains available with `SKIMFOX_LANG=zh`.
+- Explore a single channel with `skimfox channels github --text` and inspect arguments with `skimfox github search --help`.
+- Import `list_channels`, `run` and `read` from `skimfox.api`. You can pass your own channel instance to `run`. Try [the offline example](examples/books.py).
 - YouTube captions prefer English by default. Override the order with `--lang`. The dedicated CloakBrowser profile uses British English (`en-GB`).
-- Updates now follow Coco releases. A successful local example no longer creates an installation record.
+- Updates now follow Skimfox releases. A successful local example no longer creates an installation record.
 
 ## Upstream history
 

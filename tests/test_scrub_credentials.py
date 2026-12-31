@@ -2,7 +2,7 @@
 
 
 
-from agent_reach.utils.text import scrub_url_credentials
+from skimfox.utils.text import scrub_url_credentials
 
 
 def test_scrubs_userinfo_and_sensitive_query_values():

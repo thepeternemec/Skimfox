@@ -3,8 +3,8 @@
 
 import inspect
 
-from agent_reach.channels import get_all_channels
-from agent_reach.runtime.dispatch import validate_action
+from skimfox.channels import get_all_channels
+from skimfox.runtime.dispatch import validate_action
 
 
 def test_channel_registry_contract():
@@ -40,7 +40,7 @@ def test_channel_registry_contract():
 
 def test_channel_can_handle_contract():
     url_samples = {
-        "github": "https://github.com/thepeternemec/Coco",
+        "github": "https://github.com/thepeternemec/Skimfox",
         "eu": "https://data.europa.eu/data/datasets/velo-paris?locale=fr",
         "twitter": "https://x.com/user/status/1",
         "youtube": "https://youtube.com/watch?v=abc",

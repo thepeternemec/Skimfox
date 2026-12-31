@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from agent_reach.config import Config
+from skimfox.config import Config
 
 
 @pytest.fixture(scope="session")
@@ -91,7 +91,7 @@ def isolated_home(tmp_path, monkeypatch):
         raise OSError("Unit tests require an explicit mocked HTTP response")
     monkeypatch.setattr(urllib.request, "urlopen", no_network)
 
-    from agent_reach.runtime import bridge, cdp
+    from skimfox.runtime import bridge, cdp
     monkeypatch.setattr(bridge, "status", lambda: {"ok": True, "daemonVersion": "1.8.7", "profiles": []})
     monkeypatch.setattr(bridge, "launch_spec", lambda: (["node", "daemon.js"], "1.8.7"))
     monkeypatch.setattr(bridge, "start", lambda: None)
@@ -117,7 +117,7 @@ def isolated_home(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def isolated_xueqiu_cookie_jar(monkeypatch):
     """Prevent the module-level Xueqiu session from leaking between tests."""
-    from agent_reach.channels import xueqiu
+    from skimfox.channels import xueqiu
 
     xueqiu._cookie_jar.clear()
     monkeypatch.setattr(xueqiu, "_cookies_initialized", False)

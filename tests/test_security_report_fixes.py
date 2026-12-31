@@ -4,9 +4,9 @@ import os
 
 import pytest
 
-from agent_reach.channels import bilibili
-from agent_reach.runtime import cdp, sessions, tools
-from agent_reach.runtime.result import ReachError
+from skimfox.channels import bilibili
+from skimfox.runtime import cdp, sessions, tools
+from skimfox.runtime.result import ReachError
 
 
 @pytest.mark.parametrize("target", [
